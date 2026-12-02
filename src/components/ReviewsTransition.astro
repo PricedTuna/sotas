@@ -1,0 +1,80 @@
+<div id="reviews-transition" transition:persist="reviews-transition" aria-hidden="true" hidden></div>
+
+<script>
+	import type { TransitionBeforePreparationEvent } from 'astro:transitions/client';
+
+	const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+	let revealReviews: (() => void) | undefined;
+
+	document.addEventListener('astro:before-preparation', (event) => {
+		const navigation = event as TransitionBeforePreparationEvent;
+		const link = navigation.sourceElement?.closest('[data-reviews-transition]');
+		const arrow = link?.querySelector('.reviews-arrow');
+		const overlay = document.querySelector<HTMLElement>('#reviews-transition');
+		if (!arrow || !overlay || reducedMotion.matches) return;
+
+		const icon = arrow.getBoundingClientRect();
+		const x = icon.left + icon.width / 2;
+		const y = icon.top + icon.height / 2;
+		overlay.hidden = false;
+		const radius = Math.hypot(
+			Math.max(x, overlay.clientWidth - x),
+			Math.max(y, overlay.clientHeight - y),
+		) + 2;
+
+		let animation = overlay.animate(
+			[
+				{ clipPath: `circle(${icon.width / 2}px at ${x}px ${y}px)` },
+				{ clipPath: `circle(${radius}px at ${x}px ${y}px)` },
+			],
+			{ duration: 540, easing: 'cubic-bezier(0.55, 0, 0.2, 1)', fill: 'both' },
+		);
+
+		const reset = () => {
+			overlay.hidden = true;
+			animation.cancel();
+			revealReviews = undefined;
+			navigation.signal.removeEventListener('abort', reset);
+		};
+		navigation.signal.addEventListener('abort', reset, { once: true });
+
+		const load = navigation.loader;
+		navigation.loader = async () => {
+			try {
+				await Promise.all([load(), animation.finished]);
+			} catch (error) {
+				if (navigation.signal.aborted) return;
+				reset();
+				throw error;
+			}
+			if (navigation.signal.aborted) return;
+			if (navigation.defaultPrevented) {
+				reset();
+				return;
+			}
+
+			// El radio solo importa durante la expansión; durante el intercambio cubrimos todo.
+			animation.cancel();
+			revealReviews = () => {
+				revealReviews = undefined;
+				animation = overlay.animate(
+					[{ clipPath: 'inset(0)' }, { clipPath: 'inset(100% 0 0)' }],
+					{ duration: 470, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'both' },
+				);
+				void animation.finished.then(reset, () => {});
+			};
+		};
+	});
+
+	document.addEventListener('astro:page-load', () => revealReviews?.());
+</script>
+
+<style>
+	#reviews-transition {
+		position: fixed;
+		inset: 0;
+		z-index: 100;
+		background-color: #F7EEDC;
+		clip-path: inset(0);
+	}
+</style>

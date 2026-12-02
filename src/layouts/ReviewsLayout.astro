@@ -1,0 +1,216 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import ReviewsTransition from '../components/ReviewsTransition.astro';
+
+interface Props {
+	title?: string;
+}
+
+const { title } = Astro.props;
+---
+
+<html lang="es" transition:animate="none">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="generator" content={Astro.generator} />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;800&family=Poetsen+One&display=swap" rel="stylesheet" />
+		<title>{title ? `${title} | Reseñas de Sotas` : "Reseñas | Sotas"}</title>
+		<ClientRouter fallback="swap" />
+	</head>
+	<body>
+		<main>
+			<header>
+				<a href="/">Volver a Sotas</a>
+				{title ? <p class="page-label">Reseñas</p> : <h1 class="page-label">Reseñas</h1>}
+			</header>
+			<div class="reviews-layout">
+				<slot />
+				<div class="map-placeholder" transition:persist="reviews-map" transition:animate="none">mapa</div>
+			</div>
+		</main>
+		<ReviewsTransition />
+	</body>
+</html>
+
+<script>
+	import type { TransitionBeforePreparationEvent, TransitionBeforeSwapEvent } from 'astro:transitions/client';
+
+	document.addEventListener('astro:before-preparation', (event) => {
+		if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const navigation = event as TransitionBeforePreparationEvent;
+		const load = navigation.loader;
+
+		navigation.loader = async () => {
+			await load();
+			if (navigation.signal.aborted || navigation.defaultPrevented) return;
+
+			const oldDetail = document.querySelector<HTMLElement>('[data-review-detail]');
+			const newDetail = navigation.newDocument.querySelector<HTMLElement>('[data-review-detail]');
+			if (Boolean(oldDetail) === Boolean(newDetail)) return;
+
+			const id = (oldDetail ?? newDetail)?.dataset.reviewCard;
+			if (!id) return;
+			const selector = `[data-review-card="${CSS.escape(id)}"]`;
+			const outgoing = document.querySelector<HTMLElement>(selector);
+			const incoming = navigation.newDocument.querySelector<HTMLElement>(selector);
+			if (!outgoing || !incoming) return;
+
+			outgoing.dataset.reviewActive = '';
+			incoming.dataset.reviewActive = '';
+			const clear = () => {
+				delete outgoing.dataset.reviewActive;
+				delete incoming.dataset.reviewActive;
+				navigation.signal.removeEventListener('abort', clear);
+			};
+			navigation.signal.addEventListener('abort', clear, { once: true });
+
+			if (!oldDetail) keepCardInView(outgoing);
+			document.addEventListener('astro:before-swap', (event) => {
+				const swap = event as TransitionBeforeSwapEvent;
+				if (!newDetail) {
+					document.addEventListener('astro:after-swap', () => keepCardInView(incoming), { once: true });
+				}
+				void swap.viewTransition.finished.then(clear, clear);
+			}, { once: true, signal: navigation.signal });
+		};
+	});
+
+	function keepCardInView(card: HTMLElement) {
+		const panel = card.closest<HTMLElement>('.reviews-panel');
+		if (!panel) return;
+		const viewport = panel.getBoundingClientRect();
+		const bounds = card.getBoundingClientRect();
+		const padding = parseFloat(getComputedStyle(panel).paddingTop);
+		if (bounds.top < viewport.top + padding) panel.scrollTop += bounds.top - viewport.top - padding;
+		else if (bounds.bottom > viewport.bottom - padding) panel.scrollTop += bounds.bottom - viewport.bottom + padding;
+	}
+</script>
+
+<style>
+	body {
+		margin: 0;
+		background-color: #82110e;
+		color: #F7EEDC;
+		font-family: "Nunito", sans-serif;
+	}
+
+	main {
+		max-width: 72rem;
+		margin-inline: auto;
+		padding: clamp(1.25rem, 5vw, 4rem);
+	}
+
+	a {
+		color: inherit;
+		font-weight: 800;
+	}
+
+	.page-label {
+		margin: 0.5rem 0 1.5rem;
+		font: clamp(3rem, 8vw, 5rem) "Poetsen One", sans-serif;
+	}
+
+	.reviews-layout {
+		display: grid;
+		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+		gap: clamp(1rem, 3vw, 2rem);
+	}
+
+	.reviews-layout :global([data-review-panel]) {
+		box-sizing: border-box;
+		padding: clamp(0.75rem, 2vw, 1.25rem);
+		border-radius: 1.25rem;
+		background-color: #5c0b09;
+	}
+
+	.reviews-layout :global([data-review-part="place"]),
+	.reviews-layout :global([data-review-part="order"]),
+	.reviews-layout :global([data-review-part="rating"]) {
+		width: fit-content;
+	}
+
+	.map-placeholder {
+		display: grid;
+		min-height: clamp(15rem, 65dvh, 42rem);
+		place-items: center;
+		border-radius: 1rem;
+		background-color: #F7EEDC;
+		color: #82110e;
+		font: 1.75rem "Poetsen One", sans-serif;
+	}
+
+	@media (max-width: 700px) {
+		.reviews-layout {
+			grid-template-columns: 1fr;
+		}
+
+		.map-placeholder {
+			min-height: 15rem;
+		}
+	}
+</style>
+
+<style is:global>
+	[data-review-panel]:has([data-review-active]) { view-transition-name: review-panel; }
+	[data-review-active] { view-transition-name: review-card; }
+	[data-review-active] [data-review-part="place"] { view-transition-name: review-place; }
+	[data-review-active] [data-review-part="order"] { view-transition-name: review-order; }
+	[data-review-active] [data-review-part="rating"] { view-transition-name: review-rating; }
+	[data-review-active] [data-review-part="description"] { view-transition-name: review-description; }
+
+	@media (prefers-reduced-motion: no-preference) {
+		::view-transition-group(review-card),
+		::view-transition-group(review-place),
+		::view-transition-group(review-order),
+		::view-transition-group(review-rating) {
+			animation-duration: 640ms;
+			animation-timing-function: cubic-bezier(0.22, 0.75, 0.25, 1);
+		}
+
+		::view-transition-group(review-card) {
+			z-index: 1;
+			background: #F7EEDC;
+			border-radius: 1rem;
+		}
+
+		::view-transition-image-pair(review-card) {
+			visibility: hidden;
+		}
+
+		::view-transition-group(review-place),
+		::view-transition-group(review-order),
+		::view-transition-group(review-rating),
+		::view-transition-group(review-description) {
+			z-index: 2;
+		}
+
+		::view-transition-old(review-place),
+		::view-transition-new(review-place),
+		::view-transition-old(review-order),
+		::view-transition-new(review-order),
+		::view-transition-old(review-rating),
+		::view-transition-new(review-rating) {
+			width: 100%;
+			height: 100%;
+			object-fit: fill;
+		}
+
+		::view-transition-new(review-description) {
+			animation: reveal-review-description 240ms ease 380ms both;
+		}
+
+		::view-transition-old(review-description) {
+			animation: reveal-review-description 130ms ease reverse both;
+		}
+	}
+
+	@keyframes reveal-review-description {
+		from { opacity: 0; translate: 0 0.4rem; }
+		to { opacity: 1; translate: 0; }
+	}
+</style>

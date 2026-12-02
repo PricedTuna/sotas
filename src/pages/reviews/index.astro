@@ -1,0 +1,66 @@
+---
+import ReviewsLayout from '../../layouts/ReviewsLayout.astro';
+import ReviewRating from '../../components/ReviewRating.astro';
+import { reviews } from '../../data/reviews';
+---
+
+<ReviewsLayout>
+	<section class="reviews-panel" data-review-panel aria-label="Reseñas de ejemplo" tabindex="0">
+		<ul>
+			{reviews.map(({ id, place, order, rating }) => (
+				<li id={id}>
+					<a href={`/reviews/${id}`} data-review-card={id}>
+						<h2 data-review-part="place">{place}</h2>
+						<p data-review-part="order">{order}</p>
+						<div data-review-part="rating"><ReviewRating rating={rating} /></div>
+					</a>
+				</li>
+			))}
+		</ul>
+	</section>
+</ReviewsLayout>
+
+<style>
+	.reviews-panel {
+		max-height: clamp(18rem, 65dvh, 42rem);
+		overflow-y: auto;
+		scrollbar-gutter: stable;
+		scrollbar-color: #cf9f83 #5c0b09;
+	}
+
+	ul {
+		display: grid;
+		gap: 1rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	a {
+		display: block;
+		padding: 1.25rem;
+		border-radius: 1rem;
+		background-color: #F7EEDC;
+		color: #82110e;
+		text-decoration: none;
+	}
+
+	a:hover {
+		background-color: #fff7e8;
+	}
+
+	.reviews-panel:focus-visible,
+	a:focus-visible {
+		outline: 2px solid #f4a400;
+		outline-offset: 4px;
+	}
+
+	h2 {
+		margin: 0;
+		font-size: 1.25rem;
+	}
+
+	p {
+		margin: 0.35rem 0 0;
+	}
+</style>
