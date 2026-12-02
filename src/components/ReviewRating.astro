@@ -1,0 +1,24 @@
+---
+interface Props {
+	rating: number;
+}
+
+const { rating } = Astro.props;
+---
+
+<span class="rating" role="img" aria-label={`${rating} de 5 estrellas`}>
+	<span aria-hidden="true">{'★'.repeat(rating)}<span class="empty-stars">{'☆'.repeat(5 - rating)}</span></span>
+</span>
+
+<style>
+	.rating {
+		display: block;
+		margin-top: 0.4rem;
+		color: #925000;
+		letter-spacing: 0.12em;
+	}
+
+	.empty-stars {
+		color: #825c4d;
+	}
+</style>

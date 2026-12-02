@@ -1,0 +1,65 @@
+---
+import ReviewsLayout from '../../layouts/ReviewsLayout.astro';
+import ReviewRating from '../../components/ReviewRating.astro';
+import { reviews } from '../../data/reviews';
+---
+
+<ReviewsLayout>
+	<section class="reviews-panel" aria-label="Reseñas de ejemplo" tabindex="0">
+		<ul>
+			{reviews.map(({ place, order, rating }) => (
+				<li>
+					<div class="card">
+						<h2>{place}</h2>
+						<p>{order}</p>
+						<ReviewRating rating={rating} />
+					</div>
+				</li>
+			))}
+		</ul>
+	</section>
+</ReviewsLayout>
+
+<style>
+	.reviews-panel {
+		box-sizing: border-box;
+		padding: clamp(0.75rem, 2vw, 1.25rem);
+		border-radius: 1.25rem;
+		background-color: #5c0b09;
+		max-height: clamp(18rem, 65dvh, 42rem);
+		overflow-y: auto;
+		scrollbar-gutter: stable;
+		scrollbar-color: #cf9f83 #5c0b09;
+	}
+
+	ul {
+		display: grid;
+		gap: 1rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.card {
+		display: block;
+		padding: 1.25rem;
+		border-radius: 1rem;
+		background-color: #F7EEDC;
+		color: #82110e;
+		text-decoration: none;
+	}
+
+	.reviews-panel:focus-visible {
+		outline: 2px solid #f4a400;
+		outline-offset: 4px;
+	}
+
+	h2 {
+		margin: 0;
+		font-size: 1.25rem;
+	}
+
+	p {
+		margin: 0.35rem 0 0;
+	}
+</style>

@@ -2,6 +2,11 @@
 import { ClientRouter } from 'astro:transitions';
 import ReviewsTransition from '../components/ReviewsTransition.astro';
 
+interface Props {
+	title?: string;
+}
+
+const { title } = Astro.props;
 ---
 
 <html lang="es" transition:animate="none">
@@ -14,22 +19,18 @@ import ReviewsTransition from '../components/ReviewsTransition.astro';
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;800&family=Poetsen+One&display=swap" rel="stylesheet" />
-		<title>Reseñas | Sotas</title>
+		<title>{title ? `${title} | Reseñas de Sotas` : "Reseñas | Sotas"}</title>
 		<ClientRouter fallback="swap" />
 	</head>
 	<body>
 		<main>
 			<header>
 				<a href="/">Volver a Sotas</a>
-				<h1 class="page-label">Reseñas</h1>
+				{title ? <p class="page-label">Reseñas</p> : <h1 class="page-label">Reseñas</h1>}
 			</header>
 			<div class="reviews-layout">
-				<ul aria-label="Reseñas de ejemplo">
-					<li><h2>Reseña de ejemplo 1</h2><p>Aquí irá una reseña de una torta.</p></li>
-					<li><h2>Reseña de ejemplo 2</h2><p>Aquí irá una reseña de una sopa azteca.</p></li>
-					<li><h2>Reseña de ejemplo 3</h2><p>Aquí irá una reseña de otro plato.</p></li>
-				</ul>
-				<div class="map-placeholder">mapa</div>
+				<slot />
+				<div class="map-placeholder" transition:persist="reviews-map" transition:animate="none">mapa</div>
 			</div>
 		</main>
 		<ReviewsTransition />
@@ -64,30 +65,6 @@ import ReviewsTransition from '../components/ReviewsTransition.astro';
 		display: grid;
 		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
 		gap: clamp(1rem, 3vw, 2rem);
-	}
-
-	ul {
-		display: grid;
-		gap: 1rem;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	li {
-		padding: 1.25rem;
-		border-radius: 1rem;
-		background-color: #F7EEDC;
-		color: #82110e;
-	}
-
-	h2 {
-		margin: 0;
-		font-size: 1.25rem;
-	}
-
-	p {
-		margin: 0.35rem 0 0;
 	}
 
 	.map-placeholder {
