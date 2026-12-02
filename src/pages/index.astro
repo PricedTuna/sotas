@@ -17,7 +17,7 @@
 		<main>
 			<div class="intro">
 				<h1>Sotas</h1>
-				<p>Sopa azteca y tortas</p>
+				<p>Reseñas personales de comida</p>
 			</div>
 			<div class="plato sopa" role="img" aria-label="Modelo tridimensional de un plato de sopa azteca">
 				<canvas id="sopa-canvas"></canvas>
@@ -48,7 +48,7 @@
 
 		const torta = new THREE.Group();
 		scene.add(torta);
-		const tortaBaseRotation = { x: 0.08, y: -Math.PI / 3, z: -0.18 };
+		const tortaBaseRotation = { x: 0.08, y: Math.PI / 3, z: 0.3 };
 		torta.rotation.set(tortaBaseRotation.x, tortaBaseRotation.y, tortaBaseRotation.z);
 		const material = (color: number) => new THREE.MeshStandardMaterial({ color, roughness: 0.85 });
 		const bread = material(0xc77a32);
@@ -111,7 +111,7 @@
 			soupScene.add(soupLight);
 
 			const soup = new THREE.Group();
-			const soupBaseRotation = { x: 0.08, y: Math.PI / 6, z: 0.1 };
+			const soupBaseRotation = { x: 0.08, y: Math.PI / 6, z: -0.2 };
 			soup.rotation.set(soupBaseRotation.x, soupBaseRotation.y, soupBaseRotation.z);
 			soupScene.add(soup);
 			const bowlMaterial = material(0xf4dfbd);
@@ -211,8 +211,8 @@
 <style>
 	body {
 		margin: 0;
-		background-color: #F7EEDC;
-		color: #82110e;
+		background-color: #82110e;
+		color: #F7EEDC;
 	}
 
 	main {
@@ -267,6 +267,7 @@
 
 	.sopa { left: 0; }
 	.torta { right: 0; }
+	.torta canvas { transform: scaleX(-1); }
 
 	canvas {
 		display: block;
