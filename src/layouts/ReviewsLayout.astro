@@ -1,5 +1,6 @@
 ---
 import { ClientRouter } from 'astro:transitions';
+import ReviewsMap from '../components/ReviewsMap.astro';
 import ReviewsTransition from '../components/ReviewsTransition.astro';
 
 interface Props {
@@ -30,7 +31,7 @@ const { title } = Astro.props;
 			</header>
 			<div class="reviews-layout">
 				<slot />
-				<div class="map-placeholder" transition:persist="reviews-map" transition:animate="none">mapa</div>
+				<ReviewsMap />
 			</div>
 		</main>
 		<ReviewsTransition />
@@ -128,29 +129,9 @@ const { title } = Astro.props;
 		background-color: #5c0b09;
 	}
 
-	.reviews-layout :global([data-review-part="place"]),
-	.reviews-layout :global([data-review-part="order"]),
-	.reviews-layout :global([data-review-part="rating"]) {
-		width: fit-content;
-	}
-
-	.map-placeholder {
-		display: grid;
-		min-height: clamp(15rem, 65dvh, 42rem);
-		place-items: center;
-		border-radius: 1rem;
-		background-color: #F7EEDC;
-		color: #82110e;
-		font: 1.75rem "Poetsen One", sans-serif;
-	}
-
 	@media (max-width: 700px) {
 		.reviews-layout {
 			grid-template-columns: 1fr;
-		}
-
-		.map-placeholder {
-			min-height: 15rem;
 		}
 	}
 </style>
@@ -158,55 +139,77 @@ const { title } = Astro.props;
 <style is:global>
 	[data-review-panel]:has([data-review-active]) { view-transition-name: review-panel; }
 	[data-review-active] { view-transition-name: review-card; }
-	[data-review-active] [data-review-part="place"] { view-transition-name: review-place; }
-	[data-review-active] [data-review-part="order"] { view-transition-name: review-order; }
-	[data-review-active] [data-review-part="rating"] { view-transition-name: review-rating; }
+	[data-review-active] [data-review-title] { view-transition-name: review-title; }
+	[data-review-active] [data-review-summary] { view-transition-name: review-preview; }
+	[data-review-active][data-review-detail] [data-review-summary] { view-transition-name: review-heading; }
 	[data-review-active] [data-review-part="description"] { view-transition-name: review-description; }
 
 	@media (prefers-reduced-motion: no-preference) {
-		::view-transition-group(review-card),
-		::view-transition-group(review-place),
-		::view-transition-group(review-order),
-		::view-transition-group(review-rating) {
-			animation-duration: 640ms;
-			animation-timing-function: cubic-bezier(0.22, 0.75, 0.25, 1);
-		}
-
 		::view-transition-group(review-card) {
 			z-index: 1;
 			background: #F7EEDC;
 			border-radius: 1rem;
+			animation-duration: 440ms;
+			animation-timing-function: cubic-bezier(0.22, 0.75, 0.25, 1);
 		}
 
 		::view-transition-image-pair(review-card) {
 			visibility: hidden;
 		}
 
-		::view-transition-group(review-place),
-		::view-transition-group(review-order),
-		::view-transition-group(review-rating),
+		::view-transition-group(review-title) {
+			z-index: 3;
+			animation-duration: 440ms;
+			animation-timing-function: cubic-bezier(0.22, 0.75, 0.25, 1);
+		}
+
+		/* Keep one opaque title and preserve the proportions of its lettering. */
+		::view-transition-old(review-title) {
+			display: none;
+		}
+
+		::view-transition-new(review-title) {
+			width: 100%;
+			height: 100%;
+			object-fit: contain;
+			object-position: left top;
+			animation: none;
+			mix-blend-mode: normal;
+		}
+
+		::view-transition-group(review-preview),
+		::view-transition-group(review-heading),
 		::view-transition-group(review-description) {
 			z-index: 2;
 		}
 
-		::view-transition-old(review-place),
-		::view-transition-new(review-place),
-		::view-transition-old(review-order),
-		::view-transition-new(review-order),
-		::view-transition-old(review-rating),
-		::view-transition-new(review-rating) {
-			width: 100%;
-			height: 100%;
-			object-fit: fill;
+		::view-transition-old(review-preview),
+		::view-transition-old(review-heading) {
+			animation: hide-review-summary 115ms ease-in both;
+		}
+
+		::view-transition-new(review-preview),
+		::view-transition-new(review-heading) {
+			transform-origin: top left;
+			animation: reveal-review-summary 300ms cubic-bezier(0.2, 0.7, 0.25, 1) 100ms both;
 		}
 
 		::view-transition-new(review-description) {
-			animation: reveal-review-description 240ms ease 380ms both;
+			animation: reveal-review-description 260ms ease-out 175ms both;
 		}
 
 		::view-transition-old(review-description) {
 			animation: reveal-review-description 130ms ease reverse both;
 		}
+	}
+
+	@keyframes hide-review-summary {
+		to { opacity: 0; translate: 0 -0.2rem; }
+	}
+
+	@keyframes reveal-review-summary {
+		from { opacity: 0; transform: translateY(0.4rem) scale(0.97); }
+		to { opacity: 1; transform: none; }
 	}
 
 	@keyframes reveal-review-description {

@@ -1,4 +1,17 @@
-export const reviews = [
+interface Review {
+	id: string;
+	place: string;
+	order: string;
+	rating: number;
+	description: string;
+	location?: {
+		address: string;
+		lat: number;
+		lon: number;
+	};
+}
+
+export const reviews: Review[] = [
 	{
 		id: 'loncheria-el-comal',
 		place: 'Lonchería El Comal',

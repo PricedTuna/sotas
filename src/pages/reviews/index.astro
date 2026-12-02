@@ -10,9 +10,11 @@ import { reviews } from '../../data/reviews';
 			{reviews.map(({ id, place, order, rating }) => (
 				<li id={id}>
 					<a href={`/reviews/${id}`} data-review-card={id}>
-						<h2 data-review-part="place">{place}</h2>
-						<p data-review-part="order">{order}</p>
-						<div data-review-part="rating"><ReviewRating rating={rating} /></div>
+						<h2 data-review-title>{place}</h2>
+						<div data-review-summary>
+							<p>{order}</p>
+							<ReviewRating rating={rating} />
+						</div>
 					</a>
 				</li>
 			))}
