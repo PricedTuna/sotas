@@ -1,7 +1,10 @@
 ---
+import { ClientRouter } from 'astro:transitions';
+import ReviewsTransition from '../components/ReviewsTransition.astro';
+
 ---
 
-<html lang="es">
+<html lang="es" transition:animate="none">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width" />
@@ -12,6 +15,7 @@
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;800&family=Poetsen+One&display=swap" rel="stylesheet" />
 		<title>Reseñas | Sotas</title>
+		<ClientRouter fallback="swap" />
 	</head>
 	<body>
 		<main>
@@ -28,6 +32,7 @@
 				<div class="map-placeholder">mapa</div>
 			</div>
 		</main>
+		<ReviewsTransition />
 	</body>
 </html>
 
