@@ -17,9 +17,84 @@
 		<main>
 			<h1>Sotas</h1>
 			<p>Sopa azteca y tortas</p>
+			<div class="torta" role="img" aria-label="Modelo tridimensional de una torta mexicana">
+				<canvas id="torta-canvas"></canvas>
+			</div>
 		</main>
 	</body>
 </html>
+
+<script>
+	import * as THREE from 'three';
+
+	const canvas = document.querySelector<HTMLCanvasElement>('#torta-canvas');
+	if (canvas) {
+		const scene = new THREE.Scene();
+		const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+		camera.position.set(4, 3, 6);
+		camera.lookAt(0, 0.5, 0);
+
+		const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+		renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+		scene.add(new THREE.HemisphereLight(0xffffff, 0x8c4b26, 2.2));
+		const light = new THREE.DirectionalLight(0xffffff, 2.5);
+		light.position.set(2, 5, 4);
+		scene.add(light);
+
+		const torta = new THREE.Group();
+		scene.add(torta);
+		const material = (color: number) => new THREE.MeshStandardMaterial({ color, roughness: 0.85 });
+		const bread = material(0xc77a32);
+		const crumb = material(0xf2c17a);
+		const lettuce = material(0x6b9c32);
+		const tomato = material(0xd4422b);
+		const filling = material(0x793f26);
+		const cheese = material(0xf5c747);
+		function layer(radius: number, height: number, y: number, surface: THREE.Material, segments = 48) {
+			const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, height, segments), surface);
+			mesh.scale.z = 0.68;
+			mesh.position.y = y;
+			torta.add(mesh);
+			return mesh;
+		}
+
+		layer(1.37, 0.22, 0.12, bread);
+		layer(1.34, 0.09, 0.27, crumb);
+		layer(1.38, 0.13, 0.38, filling);
+		layer(1.42, 0.06, 0.48, cheese);
+		layer(1.34, 0.12, 0.57, tomato);
+		for (let i = 0; i < 14; i++) {
+			const angle = i * Math.PI * 2 / 14;
+			const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 8), lettuce);
+			leaf.scale.set(1, 0.16, 0.65);
+			leaf.position.set(Math.cos(angle) * 1.13, 0.68, Math.sin(angle) * 0.77);
+			torta.add(leaf);
+		}
+		layer(1.31, 0.08, 0.7, lettuce);
+		layer(1.32, 0.08, 0.77, crumb);
+		const top = new THREE.Mesh(new THREE.SphereGeometry(1.35, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), bread);
+		top.scale.set(1, 0.38, 0.68);
+		top.position.y = 0.81;
+		torta.add(top);
+
+		const resize = () => {
+			const width = canvas.clientWidth;
+			const height = canvas.clientHeight;
+			if (!width || !height) return;
+			renderer.setSize(width, height, false);
+			camera.aspect = width / height;
+
+			camera.updateProjectionMatrix();
+		};
+		new ResizeObserver(resize).observe(canvas);
+		resize();
+		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+		renderer.setAnimationLoop(() => {
+			if (!reducedMotion.matches) torta.rotation.y += 0.003;
+			renderer.render(scene, camera);
+		});
+	}
+</script>
 
 <style>
 	body {
@@ -60,5 +135,17 @@
 		margin: 1rem auto 0;
 		background-color: #f4a400;
 		border-radius: 999px;
+	}
+
+	.torta {
+		width: min(90vw, 420px);
+		height: min(65vw, 300px);
+		margin-top: 1rem;
+	}
+
+	canvas {
+		display: block;
+		width: 100%;
+		height: 100%;
 	}
 </style>
