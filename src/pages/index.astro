@@ -1,0 +1,64 @@
+---
+---
+
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="generator" content={Astro.generator} />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&family=Poetsen+One&display=swap" rel="stylesheet" />
+		<title>Sotas</title>
+	</head>
+	<body>
+		<main>
+			<h1>Sotas</h1>
+			<p>Sopa azteca y tortas</p>
+		</main>
+	</body>
+</html>
+
+<style>
+	body {
+		margin: 0;
+		background-color: #F7EEDC;
+		color: #82110e;
+	}
+
+	main {
+		min-height: 100vh;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		text-align: center;
+	}
+
+	h1 {
+		margin: 0;
+		font-family: "Poetsen One", sans-serif;
+		font-size: clamp(5rem, 15vw, 10rem);
+		font-weight: 700;
+		line-height: 1;
+	}
+
+	p {
+		margin: 1rem 0 0;
+		font-family: "Nunito", sans-serif;
+		font-size: clamp(1.25rem, 3vw, 2rem);
+		font-weight: 400;
+	}
+
+	p::after {
+		content: "";
+		display: block;
+		width: 3rem;
+		height: 0.25rem;
+		margin: 1rem auto 0;
+		background-color: #f4a400;
+		border-radius: 999px;
+	}
+</style>
