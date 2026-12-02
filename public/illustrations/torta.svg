@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="420" viewBox="0 0 520 420">
+  <defs>
+    <clipPath id="pan">
+      <path d="M62 186c0-24 19-47 52-65 32-17 83-25 146-25s114 8 146 25c33 18 52 41 52 65 0 50-83 78-198 78S62 236 62 186Z"/>
+    </clipPath>
+    <path id="ajonjoli" d="M0 0c3-3 10-2 12 1-1 4-9 5-12 1Z"/>
+  </defs>
+  <ellipse cx="275" cy="339" rx="170" ry="19" fill="#5d100e" opacity=".55"/>
+  <g transform="rotate(24 260 208)" stroke="#672e20" stroke-width="5" stroke-linejoin="round">
+    <path d="M68 238c-8 37 12 67 53 83 33 13 78 17 139 17s105-4 139-17c41-16 61-46 53-83Z" fill="#c97537"/>
+    <path d="M76 270c48 33 118 42 184 42s136-9 184-42c-6 16-22 31-47 41-34 14-78 17-137 17s-104-3-137-17c-25-10-41-25-47-41Z" fill="#e89b48" stroke="none"/>
+    <path d="M68 224c-11 32 16 54 59 67 33 10 77 16 133 16s100-6 133-16c43-13 70-35 59-67Z" fill="#f6c371"/>
+    <path d="M72 218c-17 12-9 35 9 42l14 2 16 11 21 2 15 7 22 1 26 7 31-1 27 7 39-4 29 2 24-7 30-2 14-7 24-4 18-11 14-3c19-8 26-27 12-41Z" fill="#914a32"/>
+    <path d="M76 206c-17 12-18 31 6 37l27 5 20 16 34 2 33 7 35 9 23-6 28 4 27-7 35 1 27-11 24-1 17-13 24-6c23-8 30-22 12-37Z" fill="#ffcd5b"/>
+    <g fill="#db5139" stroke="#923a2c" stroke-width="4">
+      <ellipse cx="134" cy="221" rx="75" ry="25" transform="rotate(8 134 221)"/>
+      <ellipse cx="258" cy="242" rx="85" ry="23"/>
+      <ellipse cx="386" cy="221" rx="75" ry="25" transform="rotate(-8 386 221)"/>
+    </g>
+    <path d="M57 190c-13 13-13 32 0 43 8 7 21 4 28 12 9 12 20 12 29 5 10-6 15 8 26 10 11 3 18-7 27-6 12 2 18 18 33 15 10-2 14-12 25-8 14 5 23 16 36 10 9-5 14-14 25-9 13 6 27 8 37-2 8-8 15-5 26-1 11 3 18 0 23-9 6-9 15-1 23-3 13-2 11-13 23-13 16 2 33-16 28-30-5-19-34-27-56-27H107c-23 0-36 2-50 13Z" fill="#9eb756" stroke="#526f38" stroke-width="4"/>
+    <path d="M88 227c15 3 22 7 30 5m45 11c12 6 20 7 29 5m117 4c9-3 17-7 26-6m47-12c13 4 20-3 26-5" fill="none" stroke="#c5cd74" stroke-width="4" stroke-linecap="round"/>
+    <path d="M62 186c0-24 19-47 52-65 32-17 83-25 146-25s114 8 146 25c33 18 52 41 52 65 0 50-83 78-198 78S62 236 62 186Z" fill="#edaa58"/>
+    <g clip-path="url(#pan)" stroke="none">
+      <path d="M62 181c27 29 100 49 197 49 91 0 167-18 199-46v81H62Z" fill="#d88941"/>
+      <path d="M88 160c11-21 45-37 84-47 47-11 137-12 194 0-66-4-128 0-178 14-36 10-63 27-81 45-10 9-25 2-19-12Z" fill="#f9c477"/>
+      <g fill="none" stroke="#ad5c31" stroke-width="8" stroke-linecap="round" opacity=".77">
+        <path d="M170 129c-10 17-13 29-11 42m37-45c-10 17-14 34-11 46m39-48c-9 17-13 32-10 47m39-44c-9 15-13 28-10 40"/>
+      </g>
+      <g fill="#fbe0a1">
+        <use href="#ajonjoli" transform="translate(134 143) rotate(-20) scale(.7)"/>
+        <use href="#ajonjoli" transform="translate(151 182) rotate(18) scale(.8)"/>
+        <use href="#ajonjoli" transform="translate(191 148) rotate(-24) scale(.7)"/>
+        <use href="#ajonjoli" transform="translate(210 184) rotate(13) scale(.9)"/>
+        <use href="#ajonjoli" transform="translate(228 122) rotate(-8) scale(.75)"/>
+        <use href="#ajonjoli" transform="translate(261 166) rotate(-19) scale(.8)"/>
+        <use href="#ajonjoli" transform="translate(277 133) rotate(21) scale(.85)"/>
+        <use href="#ajonjoli" transform="translate(301 176) rotate(-7) scale(.9)"/>
+        <use href="#ajonjoli" transform="translate(323 138) rotate(28) scale(.7)"/>
+        <use href="#ajonjoli" transform="translate(345 192) rotate(-21) scale(.8)"/>
+        <use href="#ajonjoli" transform="translate(364 157) rotate(22) scale(.75)"/>
+        <use href="#ajonjoli" transform="translate(395 174) rotate(-17) scale(.65)"/>
+      </g>
+      <path d="M92 214c40 25 102 37 168 37s127-12 168-37" fill="none" stroke="#f8bb6e" stroke-width="5" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>
