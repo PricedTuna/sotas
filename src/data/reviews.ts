@@ -4,6 +4,11 @@ interface Review {
 	order: string;
 	rating: number;
 	description: string;
+	location?: {
+		address: string;
+		lat: number;
+		lon: number;
+	};
 }
 
 export const reviews: Review[] = [

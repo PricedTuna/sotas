@@ -1,0 +1,115 @@
+---
+import 'leaflet/dist/leaflet.css';
+import { reviews } from '../data/reviews';
+
+const locations = reviews.flatMap(({ id, place, location }) =>
+	location ? [{ id, place, ...location }] : [],
+);
+---
+
+<div
+	id="reviews-map"
+	role="region"
+	aria-label="Mapa de lugares reseñados"
+	data-locations={JSON.stringify(locations)}
+	transition:persist="reviews-map"
+	transition:animate="none"
+>
+	<noscript>Activa JavaScript para ver el mapa.</noscript>
+</div>
+
+<script>
+	import { featureGroup, icon, map, marker, tileLayer, type Map as LeafletMap } from 'leaflet';
+	import markerIcon from 'leaflet/dist/images/marker-icon.png?url';
+	import markerIconRetina from 'leaflet/dist/images/marker-icon-2x.png?url';
+	import markerShadow from 'leaflet/dist/images/marker-shadow.png?url';
+
+	interface Location {
+		id: string;
+		place: string;
+		address: string;
+		lat: number;
+		lon: number;
+	}
+
+	const pin = icon({
+		iconUrl: markerIcon,
+		iconRetinaUrl: markerIconRetina,
+		shadowUrl: markerShadow,
+		iconSize: [25, 41],
+		iconAnchor: [12, 41],
+		popupAnchor: [1, -34],
+		shadowSize: [41, 41],
+	});
+
+	let currentMap: LeafletMap | undefined;
+	let resizeObserver: ResizeObserver | undefined;
+	let focusedReview: string | undefined;
+	const markers = featureGroup();
+
+	document.addEventListener('astro:page-load', () => {
+		const container = document.getElementById('reviews-map');
+		if (currentMap && currentMap.getContainer() !== container) {
+			resizeObserver?.disconnect();
+			markers.clearLayers();
+			currentMap.remove();
+			currentMap = undefined;
+			focusedReview = undefined;
+		}
+		if (!container) return;
+
+		if (!currentMap) {
+			const interactiveMap = map(container, { scrollWheelZoom: false });
+			currentMap = interactiveMap;
+			const tiles = import.meta.env.PUBLIC_MAP_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+			tileLayer(tiles, {
+				maxZoom: 19,
+				attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+			}).addTo(interactiveMap);
+			markers.addTo(interactiveMap);
+			resizeObserver = new ResizeObserver(() => interactiveMap.invalidateSize({ pan: false }));
+			resizeObserver.observe(container);
+		}
+
+		const locations: Location[] = JSON.parse(container.dataset.locations ?? '[]');
+		const detail = document.querySelector<HTMLElement>('[data-review-detail]');
+		const selected = locations.find(({ id }) => id === detail?.dataset.reviewCard);
+		const focus = selected?.id ?? '';
+		if (focusedReview === focus) return;
+		focusedReview = focus;
+
+		markers.clearLayers();
+		for (const { place, address, lat, lon } of selected ? [selected] : locations) {
+			const popup = document.createElement('div');
+			const name = document.createElement('strong');
+			name.textContent = place;
+			popup.append(name, document.createElement('br'), address);
+			marker([lat, lon], { icon: pin, title: place, alt: place }).bindPopup(popup).addTo(markers);
+		}
+
+		if (selected) {
+			currentMap.setView([selected.lat, selected.lon], 16, { animate: false });
+		} else if (locations.length) {
+			currentMap.fitBounds(markers.getBounds(), { padding: [32, 32], maxZoom: 15, animate: false });
+		} else {
+			currentMap.setView([19.4326, -99.1332], 12, { animate: false });
+		}
+	});
+</script>
+
+<style>
+	#reviews-map {
+		isolation: isolate;
+		min-height: clamp(15rem, 65dvh, 42rem);
+		overflow: hidden;
+		border-radius: 1rem;
+		background-color: #F7EEDC;
+		color: #82110e;
+	}
+
+	@media (max-width: 700px) {
+		#reviews-map {
+			min-height: 20rem;
+		}
+	}
+</style>

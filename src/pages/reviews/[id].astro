@@ -11,7 +11,7 @@ export const getStaticPaths = (() =>
 	}))) satisfies GetStaticPaths;
 
 const { review } = Astro.props;
-const { id, place, order, rating, description } = review;
+const { id, place, order, rating, description, location } = review;
 ---
 
 <ReviewsLayout title={place}>
@@ -25,7 +25,7 @@ const { id, place, order, rating, description } = review;
 			<div data-review-part="description">
 				<h2>Descripción</h2>
 				<p class="description">{description}</p>
-
+				{location && <p class="address">{location.address}</p>}
 				<a href={`/reviews#${id}`}>← Todas las reseñas</a>
 			</div>
 		</article>
@@ -64,6 +64,10 @@ const { id, place, order, rating, description } = review;
 	.description {
 		margin: 0.5rem 0 1.75rem;
 		line-height: 1.6;
+	}
+
+	.address {
+		margin: -0.75rem 0 1.75rem;
 	}
 
 	a {
