@@ -57,6 +57,12 @@
 		const tomato = material(0xd4422b);
 		const filling = material(0x793f26);
 		const cheese = material(0xf5c747);
+		let randomSeed = 27;
+		const random = () => {
+			randomSeed = (Math.imul(randomSeed, 1664525) + 1013904223) >>> 0;
+			return randomSeed / 4294967296;
+		};
+
 		function layer(radius: number, height: number, y: number, surface: THREE.Material, segments = 48) {
 			const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, height, segments), surface);
 			mesh.scale.z = 0.68;
@@ -65,44 +71,74 @@
 			return mesh;
 		}
 
-		layer(1.37, 0.22, 0.12, bread);
+		const bottom = new THREE.Mesh(new THREE.LatheGeometry([
+			new THREE.Vector2(0, 0),
+			new THREE.Vector2(1.03, 0),
+			new THREE.Vector2(1.21, 0.025),
+			new THREE.Vector2(1.32, 0.09),
+			new THREE.Vector2(1.37, 0.18),
+			new THREE.Vector2(1.35, 0.25),
+			new THREE.Vector2(0, 0.25),
+		], 64), bread);
+		bottom.scale.z = 0.68;
+		torta.add(bottom);
 		layer(1.34, 0.09, 0.27, crumb);
 		layer(1.38, 0.13, 0.38, filling);
 		layer(1.42, 0.06, 0.48, cheese);
-		layer(1.34, 0.12, 0.57, tomato);
-		for (let i = 0; i < 14; i++) {
-			const angle = i * Math.PI * 2 / 14;
-			const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 8), lettuce);
-			leaf.scale.set(1, 0.16, 0.65);
-			leaf.position.set(Math.cos(angle) * 1.13, 0.68, Math.sin(angle) * 0.77);
-			torta.add(leaf);
+		const tomatoSlice = new THREE.CylinderGeometry(0.72, 0.7, 0.09, 48);
+		for (const [x, z, tilt] of [[-0.65, -0.02, -0.04], [-0.02, 0.13, 0.07], [0.63, -0.04, -0.07]]) {
+			const slice = new THREE.Mesh(tomatoSlice, tomato);
+			slice.position.set(x, 0.565, z);
+			slice.rotation.z = tilt;
+			slice.scale.z = 1.04;
+			torta.add(slice);
 		}
-		layer(1.31, 0.08, 0.7, lettuce);
+		const lettuceGeometry = new THREE.PlaneGeometry(1, 1, 100, 8);
+		const lettuceVertices = lettuceGeometry.getAttribute('position');
+		for (let i = 0; i < lettuceVertices.count; i++) {
+			const angle = (lettuceVertices.getX(i) + 0.5) * Math.PI * 2;
+			const width = lettuceVertices.getY(i) + 0.5;
+			const ruffle = Math.sin(angle * 11) * 0.08 + Math.sin(angle * 19) * 0.045;
+			const radius = 1.03 + width * (0.4 + ruffle);
+			lettuceVertices.setXYZ(
+				i,
+				Math.cos(angle) * radius,
+				0.685 + width * (Math.sin(angle * 11) * 0.07 + Math.cos(angle * 6) * 0.025),
+				Math.sin(angle) * radius * 0.7,
+			);
+		}
+		lettuceGeometry.computeVertexNormals();
+		lettuce.side = THREE.DoubleSide;
+		torta.add(new THREE.Mesh(lettuceGeometry, lettuce));
 		layer(1.32, 0.08, 0.77, crumb);
-		// La servilleta recorre el largo de la torta y deja libre el extremo abierto.
-		const paperGeometry = new THREE.PlaneGeometry(1, 1, 76, 40);
-		const paperVertices = paperGeometry.getAttribute('position');
-		for (let i = 0; i < paperVertices.count; i++) {
-			const u = paperVertices.getX(i) + 0.5;
-			const v = paperVertices.getY(i) + 0.5;
-			const angle = (0.03 + u * 1.05) * Math.PI * 2;
-			const x = THREE.MathUtils.lerp(-1.59, 0.66 - 0.17 * Math.cos(angle) + 0.04 * Math.sin(angle * 9), v);
-			const taper = Math.sqrt(1 - Math.min(Math.abs(x) / 1.55, 0.99) ** 2);
-			const gathered = THREE.MathUtils.smoothstep(x, -1.59, -1.42);
-			const fold = 0.032 * Math.sin(angle * 11 + v * 16) + 0.02 * Math.cos(angle * 19 - v * 27);
-			const side = Math.sign(Math.sin(angle)) * Math.abs(Math.sin(angle)) ** 0.48;
-			const height = Math.sign(Math.cos(angle)) * Math.abs(Math.cos(angle)) ** 0.47;
-			paperVertices.setXYZ(x, 0.57 + (height * 0.79 + fold) * gathered, side * (1.14 * taper + fold) * gathered);
-		}
-		paperGeometry.computeVertexNormals();
-		const paper = new THREE.MeshStandardMaterial({ color: 0xf0dfbd, roughness: 1, side: THREE.DoubleSide });
-		torta.add(new THREE.Mesh(paperGeometry, paper));
 
-		const top = new THREE.Mesh(new THREE.SphereGeometry(1.35, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), bread);
+		const crustGeometry = new THREE.SphereGeometry(1.35, 144, 72, 0, Math.PI * 2, 0, Math.PI / 2);
+		const crustVertices = crustGeometry.getAttribute('position');
+		const crustColors: number[] = [];
+		const goldenCrust = new THREE.Color(0xcd873f);
+		const bakedEdge = new THREE.Color(0xa96027);
+		const toastedCrust = new THREE.Color(0x713b20);
+		const crustColor = new THREE.Color();
+		for (let i = 0; i < crustVertices.count; i++) {
+			const x = crustVertices.getX(i);
+			const y = crustVertices.getY(i);
+			const z = crustVertices.getZ(i);
+			// Marcas quebradas y suaves, con bordes tostados en vez de líneas negras.
+			const stripe = (x + z * 0.24) / 0.33;
+			const distance = Math.abs(stripe - Math.round(stripe));
+			const grain = Math.sin(x * 173 + z * 117) * Math.sin(z * 147 - y * 61);
+			const mark = (1 - THREE.MathUtils.smoothstep(distance, 0.045, 0.19))
+				* THREE.MathUtils.smoothstep(y, 0.48, 1.1)
+				* (0.56 + 0.17 * Math.sin(z * 16 + x * 7) + grain * 0.14);
+			crustColor.copy(bakedEdge).lerp(goldenCrust, THREE.MathUtils.smoothstep(y, 0, 1.2));
+			crustColor.lerp(toastedCrust, mark).multiplyScalar(1 + grain * 0.055);
+			crustColors.push(crustColor.r, crustColor.g, crustColor.b);
+		}
+		crustGeometry.setAttribute('color', new THREE.Float32BufferAttribute(crustColors, 3));
+		const top = new THREE.Mesh(crustGeometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.81 }));
 		top.scale.set(1, 0.38, 0.68);
 		top.position.y = 0.81;
 		torta.add(top);
-
 		const sesame = new THREE.MeshStandardMaterial({ color: 0xf6dfa0, roughness: 0.9 });
 		for (let i = 0; i < 34; i++) {
 			const angle = i * 2.399;
@@ -113,7 +149,7 @@
 			const seed = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 6), sesame);
 			seed.scale.set(1.5, 0.45, 0.65);
 			seed.position.set(x, 0.81 + surface * 1.35 * 0.38 + 0.005, z);
-			seed.rotation.y = angle;
+			seed.rotation.y = angle + random();
 			torta.add(seed);
 		}
 
@@ -123,7 +159,7 @@
 			if (!width || !height) return;
 			renderer.setSize(width, height, false);
 			camera.aspect = width / height;
-
+			camera.zoom = Math.min(1, camera.aspect * 1.06);
 			camera.updateProjectionMatrix();
 		};
 		new ResizeObserver(resize).observe(canvas);
@@ -167,46 +203,112 @@
 			rim.rotation.x = Math.PI / 2;
 			rim.position.y = 0.43;
 			soup.add(rim);
-			const broth = new THREE.Mesh(new THREE.CylinderGeometry(1.31, 1.31, 0.05, 64), material(0xb83f20));
-			broth.position.y = 0.39;
+			const brothLevel = 0.19;
+			const brothMaterial = new THREE.MeshStandardMaterial({ color: 0xa82e16, roughness: 0.36 });
+			const broth = new THREE.Mesh(new THREE.CylinderGeometry(1.23, 1.22, 0.04, 64), brothMaterial);
+			broth.position.y = brothLevel - 0.02;
 			soup.add(broth);
-			const stripMaterial = material(0xe8b34d);
-			for (let i = 0; i < 9; i++) {
-				const angle = i * 2.4;
-				const radius = 0.2 + (i % 3) * 0.32;
-				const strip = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.055, 0.09), stripMaterial);
-				strip.position.set(Math.cos(angle) * radius, 0.46 + (i % 2) * 0.02, Math.sin(angle) * radius);
-				strip.rotation.y = angle;
+
+			const tortillaMaterials = [0xe6a347, 0xc78136, 0xf2bf61, 0xad6229].map(material);
+			for (let i = 0; i < 34; i++) {
+				const angle = i * 2.399;
+				const radius = 0.9 * Math.sqrt((i + 0.5) / 34);
+				const length = 0.26 + random() * 0.36;
+				const width = 0.06 + random() * 0.075;
+				const halfLength = length / 2;
+				const outline = new THREE.Shape();
+				outline.moveTo(-halfLength, -width * 0.42);
+				outline.lineTo(-length * 0.16, -width * (0.43 + random() * 0.14));
+				outline.lineTo(length * 0.15, -width * 0.5);
+				outline.lineTo(halfLength, -width * 0.3);
+				outline.lineTo(halfLength * 0.88, width * 0.58);
+				outline.lineTo(length * 0.13, width * 0.45);
+				outline.lineTo(-length * 0.21, width * (0.55 + random() * 0.18));
+				outline.lineTo(-halfLength * 0.94, width * 0.32);
+				outline.closePath();
+				const geometry = new THREE.ExtrudeGeometry(outline, {
+					depth: 0.022, bevelSegments: 1, bevelSize: 0.008, bevelThickness: 0.006,
+				});
+				geometry.rotateX(-Math.PI / 2);
+				const vertices = geometry.getAttribute('position');
+				const curl = 0.025 + random() * 0.06;
+				for (let vertex = 0; vertex < vertices.count; vertex++) {
+					const along = vertices.getX(vertex) / halfLength;
+					vertices.setY(vertex, vertices.getY(vertex) + curl * along ** 2);
+				}
+				geometry.computeVertexNormals();
+				const strip = new THREE.Mesh(geometry, tortillaMaterials[i % tortillaMaterials.length]);
+				strip.position.set(
+					Math.cos(angle) * radius,
+					brothLevel - 0.013 + 0.074 * (1 - radius) * random(),
+					Math.sin(angle) * radius,
+				);
+				strip.rotation.set(0.12 * (random() - 0.5), angle + random(), 0.25 * (random() - 0.5));
 				soup.add(strip);
 			}
-			const queso = material(0xfff2d9);
-			for (let i = 0; i < 7; i++) {
-				const angle = i * 2.1;
-				const piece = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.12), queso);
-				piece.position.set(Math.cos(angle) * 0.85, 0.47, Math.sin(angle) * 0.85);
-				piece.rotation.y = angle;
+
+			const queso = [0xfff4dc, 0xf0dfc0].map(material);
+			const cheeseCrumb = new THREE.DodecahedronGeometry(1);
+			for (let i = 0; i < 25; i++) {
+				const angle = i * 2.399 + 0.9;
+				const radius = 0.23 + 0.77 * random();
+				const size = 0.026 + random() * 0.047;
+				const piece = new THREE.Mesh(cheeseCrumb, queso[i % queso.length]);
+				piece.scale.set(size, size * 0.76, size * (0.7 + random() * 0.5));
+				piece.position.set(Math.cos(angle) * radius, brothLevel + 0.027 + size * 0.6, Math.sin(angle) * radius);
+				piece.rotation.set(random(), angle, random());
 				soup.add(piece);
 			}
-			const avocado = material(0x9ebc51);
-			for (let i = 0; i < 3; i++) {
-				const slice = new THREE.Mesh(new THREE.SphereGeometry(0.23, 16, 10), avocado);
-				slice.scale.set(1.3, 0.2, 0.55);
-				slice.position.set(-0.48 + i * 0.18, 0.48 + i * 0.01, -0.48);
-				slice.rotation.y = -0.5;
+
+			const avocadoOutline = new THREE.Shape();
+			avocadoOutline.moveTo(-0.31, 0);
+			avocadoOutline.bezierCurveTo(-0.27, 0.18, 0.13, 0.26, 0.31, 0.02);
+			avocadoOutline.bezierCurveTo(0.18, 0.078, -0.12, 0.083, -0.31, 0);
+			const avocadoGeometry = new THREE.ExtrudeGeometry(avocadoOutline, {
+				depth: 0.048, bevelSize: 0.016, bevelThickness: 0.014, bevelSegments: 3,
+			});
+			avocadoGeometry.rotateX(-Math.PI / 2);
+			const avocadoPositions = avocadoGeometry.getAttribute('position');
+			const avocadoColors: number[] = [];
+			const avocadoFlesh = new THREE.Color(0xd1dc79);
+			const avocadoEdge = new THREE.Color(0x628b30);
+			const avocadoColor = new THREE.Color();
+			for (let i = 0; i < avocadoPositions.count; i++) {
+				const edge = THREE.MathUtils.smoothstep(-avocadoPositions.getZ(i), 0.06, 0.19);
+				avocadoColor.copy(avocadoFlesh).lerp(avocadoEdge, edge);
+				avocadoColors.push(avocadoColor.r, avocadoColor.g, avocadoColor.b);
+			}
+			avocadoGeometry.setAttribute('color', new THREE.Float32BufferAttribute(avocadoColors, 3));
+			const avocado = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.77 });
+			for (let i = 0; i < 5; i++) {
+				const slice = new THREE.Mesh(avocadoGeometry, avocado);
+				slice.position.set(-0.63 + i * 0.16, brothLevel + 0.055 + i * 0.013, -0.38 - i * 0.034);
+				slice.rotation.set(0.16, -0.82 + i * 0.14, 0.07);
 				soup.add(slice);
 			}
-			const cream = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.035, 8, 32, Math.PI * 1.55), queso);
-			cream.rotation.x = Math.PI / 2;
-			cream.rotation.z = 0.4;
-			cream.position.set(0.2, 0.49, 0.12);
-			soup.add(cream);
+
+			const crema = new THREE.MeshStandardMaterial({ color: 0xfff7e8, roughness: 0.52 });
+			const creamShape = new THREE.SphereGeometry(1, 20, 12);
+			for (const [x, z, width, length, angle] of [
+				[0.49, 0.17, 0.16, 0.087, 0.48],
+				[0.41, 0.23, 0.1, 0.059, 0.8],
+				[0.27, 0.43, 0.064, 0.047, -0.3],
+				[-0.32, 0.51, 0.15, 0.078, -0.55],
+				[-0.21, 0.55, 0.098, 0.05, -0.28],
+			]) {
+				const dollop = new THREE.Mesh(creamShape, crema);
+				dollop.position.set(x, brothLevel + 0.038, z);
+				dollop.scale.set(width, 0.044, length);
+				dollop.rotation.y = angle;
+				soup.add(dollop);
+			}
 			const resizeSoup = () => {
 				const width = soupCanvas.clientWidth;
 				const height = soupCanvas.clientHeight;
 				if (!width || !height) return;
 				soupRenderer.setSize(width, height, false);
 				soupCamera.aspect = width / height;
-
+				soupCamera.zoom = Math.min(1, soupCamera.aspect * 1.01);
 				soupCamera.updateProjectionMatrix();
 			};
 			new ResizeObserver(resizeSoup).observe(soupCanvas);
