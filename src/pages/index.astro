@@ -19,7 +19,10 @@
 				<h1>Sotas</h1>
 				<p>Sopa azteca y tortas</p>
 			</div>
-			<div class="torta" role="img" aria-label="Modelo tridimensional de una torta mexicana">
+			<div class="plato sopa" role="img" aria-label="Modelo tridimensional de un plato de sopa azteca">
+				<canvas id="sopa-canvas"></canvas>
+			</div>
+			<div class="plato torta" role="img" aria-label="Modelo tridimensional de una torta mexicana">
 				<canvas id="torta-canvas"></canvas>
 			</div>
 		</main>
@@ -93,6 +96,96 @@
 		new ResizeObserver(resize).observe(canvas);
 		resize();
 		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+		const soupCanvas = document.querySelector<HTMLCanvasElement>('#sopa-canvas');
+		let renderSoup = () => {};
+		if (soupCanvas) {
+			const soupScene = new THREE.Scene();
+			const soupCamera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+			soupCamera.position.set(3, 5, 6);
+			soupCamera.lookAt(0, 0.25, 0);
+			const soupRenderer = new THREE.WebGLRenderer({ canvas: soupCanvas, alpha: true, antialias: true });
+			soupRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+			soupScene.add(new THREE.HemisphereLight(0xffffff, 0x8c4b26, 2.2));
+			const soupLight = new THREE.DirectionalLight(0xffffff, 2.5);
+			soupLight.position.set(2, 5, 4);
+			soupScene.add(soupLight);
+
+			const soup = new THREE.Group();
+			const soupBaseRotation = { x: 0.08, y: Math.PI / 6, z: 0.1 };
+			soup.rotation.set(soupBaseRotation.x, soupBaseRotation.y, soupBaseRotation.z);
+			soupScene.add(soup);
+			const bowlMaterial = material(0xf4dfbd);
+			const bowlProfile = [
+				new THREE.Vector2(0, -0.55),
+				new THREE.Vector2(0.55, -0.55),
+				new THREE.Vector2(0.8, -0.48),
+				new THREE.Vector2(1.08, -0.28),
+				new THREE.Vector2(1.3, 0.05),
+				new THREE.Vector2(1.42, 0.43),
+				new THREE.Vector2(1.3, 0.43),
+				new THREE.Vector2(1.19, 0.08),
+				new THREE.Vector2(0.98, -0.18),
+				new THREE.Vector2(0.7, -0.36),
+				new THREE.Vector2(0, -0.38),
+			];
+			const bowl = new THREE.Mesh(new THREE.LatheGeometry(bowlProfile, 64), bowlMaterial);
+			soup.add(bowl);
+			const rim = new THREE.Mesh(new THREE.TorusGeometry(1.37, 0.09, 12, 48), bowlMaterial);
+			rim.rotation.x = Math.PI / 2;
+			rim.position.y = 0.43;
+			soup.add(rim);
+			const broth = new THREE.Mesh(new THREE.CylinderGeometry(1.31, 1.31, 0.05, 64), material(0xb83f20));
+			broth.position.y = 0.39;
+			soup.add(broth);
+			const stripMaterial = material(0xe8b34d);
+			for (let i = 0; i < 9; i++) {
+				const angle = i * 2.4;
+				const radius = 0.2 + (i % 3) * 0.32;
+				const strip = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.055, 0.09), stripMaterial);
+				strip.position.set(Math.cos(angle) * radius, 0.46 + (i % 2) * 0.02, Math.sin(angle) * radius);
+				strip.rotation.y = angle;
+				soup.add(strip);
+			}
+			const queso = material(0xfff2d9);
+			for (let i = 0; i < 7; i++) {
+				const angle = i * 2.1;
+				const piece = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.12), queso);
+				piece.position.set(Math.cos(angle) * 0.85, 0.47, Math.sin(angle) * 0.85);
+				piece.rotation.y = angle;
+				soup.add(piece);
+			}
+			const avocado = material(0x9ebc51);
+			for (let i = 0; i < 3; i++) {
+				const slice = new THREE.Mesh(new THREE.SphereGeometry(0.23, 16, 10), avocado);
+				slice.scale.set(1.3, 0.2, 0.55);
+				slice.position.set(-0.48 + i * 0.18, 0.48 + i * 0.01, -0.48);
+				slice.rotation.y = -0.5;
+				soup.add(slice);
+			}
+			const cream = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.035, 8, 32, Math.PI * 1.55), queso);
+			cream.rotation.x = Math.PI / 2;
+			cream.rotation.z = 0.4;
+			cream.position.set(0.2, 0.49, 0.12);
+			soup.add(cream);
+			const resizeSoup = () => {
+				const width = soupCanvas.clientWidth;
+				const height = soupCanvas.clientHeight;
+				if (!width || !height) return;
+				soupRenderer.setSize(width, height, false);
+				soupCamera.aspect = width / height;
+
+				soupCamera.updateProjectionMatrix();
+			};
+			new ResizeObserver(resizeSoup).observe(soupCanvas);
+			resizeSoup();
+			renderSoup = () => {
+				const targetX = soupBaseRotation.x + (reducedMotion.matches ? 0 : pointer.y * 0.1);
+				const targetY = soupBaseRotation.y + (reducedMotion.matches ? 0 : pointer.x * 0.16);
+				soup.rotation.x += (targetX - soup.rotation.x) * 0.04;
+				soup.rotation.y += (targetY - soup.rotation.y) * 0.04;
+				soupRenderer.render(soupScene, soupCamera);
+			};
+		}
 		const pointer = { x: 0, y: 0 };
 		window.addEventListener('pointermove', (event) => {
 			pointer.x = (event.clientX / window.innerWidth - 0.5) * 2;
@@ -110,6 +203,7 @@
 			torta.rotation.x += (targetX - torta.rotation.x) * 0.04;
 			torta.rotation.y += (targetY - torta.rotation.y) * 0.04;
 			renderer.render(scene, camera);
+			renderSoup();
 		});
 	}
 </script>
@@ -122,12 +216,19 @@
 	}
 
 	main {
+		position: relative;
 		min-height: 100vh;
-		display: grid;
-		grid-template-columns: 1fr 1fr;
+		display: flex;
 		align-items: center;
 		justify-content: center;
 		text-align: center;
+		overflow: hidden;
+	}
+
+	.intro {
+		position: relative;
+		z-index: 1;
+		pointer-events: none;
 	}
 
 	h1 {
@@ -155,10 +256,17 @@
 		border-radius: 999px;
 	}
 
-	.torta {
-		width: 100%;
+	.plato {
+		position: absolute;
+		top: 50%;
+		width: 38%;
 		height: min(90vh, 800px);
+		transform: translateY(-50%);
+		pointer-events: none;
 	}
+
+	.sopa { left: 0; }
+	.torta { right: 0; }
 
 	canvas {
 		display: block;
@@ -168,14 +276,25 @@
 
 	@media (max-width: 700px) {
 		main {
-			grid-template-columns: 1fr;
-			align-content: center;
-			padding: 2rem 0;
-			box-sizing: border-box;
+			min-height: 100svh;
+		}
+
+		.plato {
+			width: 70%;
+			height: min(65vw, 300px);
+		}
+
+		.sopa {
+			top: 5%;
+			left: -8%;
+			transform: none;
 		}
 
 		.torta {
-			height: min(90vw, 480px);
+			top: auto;
+			bottom: 5%;
+			right: -8%;
+			transform: none;
 		}
 	}
 </style>
