@@ -1,0 +1,107 @@
+---
+---
+
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="generator" content={Astro.generator} />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;800&family=Poetsen+One&display=swap" rel="stylesheet" />
+		<title>Reseñas | Sotas</title>
+	</head>
+	<body>
+		<main>
+			<header>
+				<a href="/">Volver a Sotas</a>
+				<h1 class="page-label">Reseñas</h1>
+			</header>
+			<div class="reviews-layout">
+				<ul aria-label="Reseñas de ejemplo">
+					<li><h2>Reseña de ejemplo 1</h2><p>Aquí irá una reseña de una torta.</p></li>
+					<li><h2>Reseña de ejemplo 2</h2><p>Aquí irá una reseña de una sopa azteca.</p></li>
+					<li><h2>Reseña de ejemplo 3</h2><p>Aquí irá una reseña de otro plato.</p></li>
+				</ul>
+				<div class="map-placeholder">mapa</div>
+			</div>
+		</main>
+	</body>
+</html>
+
+<style>
+	body {
+		margin: 0;
+		background-color: #82110e;
+		color: #F7EEDC;
+		font-family: "Nunito", sans-serif;
+	}
+
+	main {
+		max-width: 72rem;
+		margin-inline: auto;
+		padding: clamp(1.25rem, 5vw, 4rem);
+	}
+
+	a {
+		color: inherit;
+		font-weight: 800;
+	}
+
+	.page-label {
+		margin: 0.5rem 0 1.5rem;
+		font: clamp(3rem, 8vw, 5rem) "Poetsen One", sans-serif;
+	}
+
+	.reviews-layout {
+		display: grid;
+		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+		gap: clamp(1rem, 3vw, 2rem);
+	}
+
+	ul {
+		display: grid;
+		gap: 1rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	li {
+		padding: 1.25rem;
+		border-radius: 1rem;
+		background-color: #F7EEDC;
+		color: #82110e;
+	}
+
+	h2 {
+		margin: 0;
+		font-size: 1.25rem;
+	}
+
+	p {
+		margin: 0.35rem 0 0;
+	}
+
+	.map-placeholder {
+		display: grid;
+		min-height: clamp(15rem, 65dvh, 42rem);
+		place-items: center;
+		border-radius: 1rem;
+		background-color: #F7EEDC;
+		color: #82110e;
+		font: 1.75rem "Poetsen One", sans-serif;
+	}
+
+	@media (max-width: 700px) {
+		.reviews-layout {
+			grid-template-columns: 1fr;
+		}
+
+		.map-placeholder {
+			min-height: 15rem;
+		}
+	}
+</style>
