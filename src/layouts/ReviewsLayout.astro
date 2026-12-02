@@ -37,6 +37,60 @@ const { title } = Astro.props;
 	</body>
 </html>
 
+<script>
+	import type { TransitionBeforePreparationEvent, TransitionBeforeSwapEvent } from 'astro:transitions/client';
+
+	document.addEventListener('astro:before-preparation', (event) => {
+		if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const navigation = event as TransitionBeforePreparationEvent;
+		const load = navigation.loader;
+
+		navigation.loader = async () => {
+			await load();
+			if (navigation.signal.aborted || navigation.defaultPrevented) return;
+
+			const oldDetail = document.querySelector<HTMLElement>('[data-review-detail]');
+			const newDetail = navigation.newDocument.querySelector<HTMLElement>('[data-review-detail]');
+			if (Boolean(oldDetail) === Boolean(newDetail)) return;
+
+			const id = (oldDetail ?? newDetail)?.dataset.reviewCard;
+			if (!id) return;
+			const selector = `[data-review-card="${CSS.escape(id)}"]`;
+			const outgoing = document.querySelector<HTMLElement>(selector);
+			const incoming = navigation.newDocument.querySelector<HTMLElement>(selector);
+			if (!outgoing || !incoming) return;
+
+			outgoing.dataset.reviewActive = '';
+			incoming.dataset.reviewActive = '';
+			const clear = () => {
+				delete outgoing.dataset.reviewActive;
+				delete incoming.dataset.reviewActive;
+				navigation.signal.removeEventListener('abort', clear);
+			};
+			navigation.signal.addEventListener('abort', clear, { once: true });
+
+			if (!oldDetail) keepCardInView(outgoing);
+			document.addEventListener('astro:before-swap', (event) => {
+				const swap = event as TransitionBeforeSwapEvent;
+				if (!newDetail) {
+					document.addEventListener('astro:after-swap', () => keepCardInView(incoming), { once: true });
+				}
+				void swap.viewTransition.finished.then(clear, clear);
+			}, { once: true, signal: navigation.signal });
+		};
+	});
+
+	function keepCardInView(card: HTMLElement) {
+		const panel = card.closest<HTMLElement>('.reviews-panel');
+		if (!panel) return;
+		const viewport = panel.getBoundingClientRect();
+		const bounds = card.getBoundingClientRect();
+		const padding = parseFloat(getComputedStyle(panel).paddingTop);
+		if (bounds.top < viewport.top + padding) panel.scrollTop += bounds.top - viewport.top - padding;
+		else if (bounds.bottom > viewport.bottom - padding) panel.scrollTop += bounds.bottom - viewport.bottom + padding;
+	}
+</script>
+
 <style>
 	body {
 		margin: 0;
@@ -67,6 +121,13 @@ const { title } = Astro.props;
 		gap: clamp(1rem, 3vw, 2rem);
 	}
 
+	.reviews-layout :global([data-review-panel]) {
+		box-sizing: border-box;
+		padding: clamp(0.75rem, 2vw, 1.25rem);
+		border-radius: 1.25rem;
+		background-color: #5c0b09;
+	}
+
 	.map-placeholder {
 		display: grid;
 		min-height: clamp(15rem, 65dvh, 42rem);
@@ -85,5 +146,87 @@ const { title } = Astro.props;
 		.map-placeholder {
 			min-height: 15rem;
 		}
+	}
+</style>
+
+<style is:global>
+	[data-review-panel]:has([data-review-active]) { view-transition-name: review-panel; }
+	[data-review-active] { view-transition-name: review-card; }
+	[data-review-active] [data-review-title] { view-transition-name: review-title; }
+	[data-review-active] [data-review-summary] { view-transition-name: review-preview; }
+	[data-review-active][data-review-detail] [data-review-summary] { view-transition-name: review-heading; }
+	[data-review-active] [data-review-part="description"] { view-transition-name: review-description; }
+
+	@media (prefers-reduced-motion: no-preference) {
+		::view-transition-group(review-card) {
+			z-index: 1;
+			background: #F7EEDC;
+			border-radius: 1rem;
+			animation-duration: 440ms;
+			animation-timing-function: cubic-bezier(0.22, 0.75, 0.25, 1);
+		}
+
+		::view-transition-image-pair(review-card) {
+			visibility: hidden;
+		}
+
+		::view-transition-group(review-title) {
+			z-index: 3;
+			animation-duration: 440ms;
+			animation-timing-function: cubic-bezier(0.22, 0.75, 0.25, 1);
+		}
+
+		/* Keep one opaque title and preserve the proportions of its lettering. */
+		::view-transition-old(review-title) {
+			display: none;
+		}
+
+		::view-transition-new(review-title) {
+			width: 100%;
+			height: 100%;
+			object-fit: contain;
+			object-position: left top;
+			animation: none;
+			mix-blend-mode: normal;
+		}
+
+		::view-transition-group(review-preview),
+		::view-transition-group(review-heading),
+		::view-transition-group(review-description) {
+			z-index: 2;
+		}
+
+		::view-transition-old(review-preview),
+		::view-transition-old(review-heading) {
+			animation: hide-review-summary 115ms ease-in both;
+		}
+
+		::view-transition-new(review-preview),
+		::view-transition-new(review-heading) {
+			transform-origin: top left;
+			animation: reveal-review-summary 300ms cubic-bezier(0.2, 0.7, 0.25, 1) 100ms both;
+		}
+
+		::view-transition-new(review-description) {
+			animation: reveal-review-description 260ms ease-out 175ms both;
+		}
+
+		::view-transition-old(review-description) {
+			animation: reveal-review-description 130ms ease reverse both;
+		}
+	}
+
+	@keyframes hide-review-summary {
+		to { opacity: 0; translate: 0 -0.2rem; }
+	}
+
+	@keyframes reveal-review-summary {
+		from { opacity: 0; transform: translateY(0.4rem) scale(0.97); }
+		to { opacity: 1; transform: none; }
+	}
+
+	@keyframes reveal-review-description {
+		from { opacity: 0; translate: 0 0.4rem; }
+		to { opacity: 1; translate: 0; }
 	}
 </style>

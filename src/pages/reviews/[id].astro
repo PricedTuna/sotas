@@ -15,12 +15,14 @@ const { id, place, order, rating, description } = review;
 ---
 
 <ReviewsLayout title={place}>
-	<div class="detail-panel">
-		<article class="review">
-			<h1 transition:name={`review-${id}-place`} transition:animate="initial">{place}</h1>
-			<p class="order" transition:name={`review-${id}-order`} transition:animate="initial">{order}</p>
-			<ReviewRating rating={rating} />
-			<div transition:animate="fade">
+	<div class="detail-panel" data-review-panel>
+		<article class="review" data-review-card={id} data-review-detail>
+			<h1 data-review-title>{place}</h1>
+			<div data-review-summary>
+				<p class="order">{order}</p>
+				<ReviewRating rating={rating} />
+			</div>
+			<div data-review-part="description">
 				<h2>Descripción</h2>
 				<p class="description">{description}</p>
 

@@ -5,14 +5,16 @@ import { reviews } from '../../data/reviews';
 ---
 
 <ReviewsLayout>
-	<section class="reviews-panel" aria-label="Reseñas de ejemplo" tabindex="0">
+	<section class="reviews-panel" data-review-panel aria-label="Reseñas de ejemplo" tabindex="0">
 		<ul>
 			{reviews.map(({ id, place, order, rating }) => (
 				<li id={id}>
-					<a href={`/reviews/${id}`}>
-						<h2 transition:name={`review-${id}-place`} transition:animate="initial">{place}</h2>
-						<p transition:name={`review-${id}-order`} transition:animate="initial">{order}</p>
-						<ReviewRating rating={rating} />
+					<a href={`/reviews/${id}`} data-review-card={id}>
+						<h2 data-review-title>{place}</h2>
+						<div data-review-summary>
+							<p>{order}</p>
+							<ReviewRating rating={rating} />
+						</div>
 					</a>
 				</li>
 			))}
@@ -22,10 +24,6 @@ import { reviews } from '../../data/reviews';
 
 <style>
 	.reviews-panel {
-		box-sizing: border-box;
-		padding: clamp(0.75rem, 2vw, 1.25rem);
-		border-radius: 1.25rem;
-		background-color: #5c0b09;
 		max-height: clamp(18rem, 65dvh, 42rem);
 		overflow-y: auto;
 		scrollbar-gutter: stable;
