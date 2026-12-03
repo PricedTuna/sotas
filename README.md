@@ -1,43 +1,31 @@
-# Astro Starter Kit: Minimal
+# Sotas
+
+Sotas is a personal food review site built with Astro. Browse restaurant reviews, ratings, and locations on an interactive map.
+
+**Live site:** [https://sotas.vercel.app](https://sotas.vercel.app)
+
+## Getting started
+
+Requires Node.js 22.23.4 or later.
 
 ```sh
-npm create astro@latest -- --template minimal
+npm install
+npm run dev
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Commands
 
-## 🚀 Project Structure
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the local development server. |
+| `npm run build` | Build the static site in `dist/`. |
+| `npm run preview` | Preview the production build locally. |
 
-Inside of your Astro project, you'll see the following folders and files:
+## Project structure
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
+- `src/data/reviews.ts`: review data.
+- `src/pages/`: the landing page and review pages.
+- `src/components/`: shared components, including the map.
+- `public/`: illustrations and other static assets.
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+The site is deployed on Vercel. The map uses Leaflet and OpenStreetMap tiles by default; set `PUBLIC_MAP_TILE_URL` to use a different tile provider.
