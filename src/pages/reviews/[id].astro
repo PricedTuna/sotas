@@ -11,7 +11,13 @@ export const getStaticPaths = (() =>
 	}))) satisfies GetStaticPaths;
 
 const { review } = Astro.props;
-const { id, place, placeType, order, rating, description, location } = review;
+const { id, place, placeType, order, rating, ratings, description, location } = review;
+const ratingDetails = [
+	{ label: 'Sabor original', value: ratings?.originalTaste },
+	{ label: 'Sabor corregido', value: ratings?.correctedTaste },
+	{ label: 'Presentación', value: ratings?.presentation },
+	{ label: 'Atención', value: ratings?.service },
+];
 ---
 
 <ReviewsLayout title={place}>
@@ -25,6 +31,15 @@ const { id, place, placeType, order, rating, description, location } = review;
 				<span class="review-place-type" data-review-type>{placeTypeLabels[placeType]}</span>
 			</div>
 			<div data-review-part="description">
+				<h2>Calificaciones</h2>
+				<dl class="rating-details">
+					{ratingDetails.map(({ label, value }) => (
+						<div class="rating-detail">
+							<dt>{label}</dt>
+							<dd>{value !== undefined ? <ReviewRating rating={value} /> : <span class="unrated">Sin calificar</span>}</dd>
+						</div>
+					))}
+				</dl>
 				<h2>Descripción</h2>
 				<p class="description">{description}</p>
 				{location && <p class="address">{location.address}</p>}
@@ -60,6 +75,37 @@ const { id, place, placeType, order, rating, description, location } = review;
 	h2 {
 		margin: 1.75rem 0 0;
 		font-size: 1.125rem;
+	}
+
+	.rating-details {
+		display: grid;
+		gap: 0.75rem;
+		margin: 0.75rem 0 0;
+	}
+
+	.rating-detail {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.25rem 1rem;
+	}
+
+	.rating-detail dt {
+		font-weight: 800;
+	}
+
+	.rating-detail dd {
+		margin: 0;
+	}
+
+	.rating-detail dd :global(.rating) {
+		margin-top: 0;
+	}
+
+	.unrated {
+		color: #825c4d;
+		font-size: 0.875rem;
 	}
 
 	.description {

@@ -1,9 +1,58 @@
-<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 128 128">
-    <path d="M50.4 78.5a75.1 75.1 0 0 0-28.5 6.9l24.2-65.7c.7-2 1.9-3.2 3.4-3.2h29c1.5 0 2.7 1.2 3.4 3.2l24.2 65.7s-11.6-7-28.5-7L67 45.5c-.4-1.7-1.6-2.8-2.9-2.8-1.3 0-2.5 1.1-2.9 2.7L50.4 78.5Zm-1.1 28.2Zm-4.2-20.2c-2 6.6-.6 15.8 4.2 20.2a17.5 17.5 0 0 1 .2-.7 5.5 5.5 0 0 1 5.7-4.5c2.8.1 4.3 1.5 4.7 4.7.2 1.1.2 2.3.2 3.5v.4c0 2.7.7 5.2 2.2 7.4a13 13 0 0 0 5.7 4.9v-.3l-.2-.3c-1.8-5.6-.5-9.5 4.4-12.8l1.5-1a73 73 0 0 0 3.2-2.2 16 16 0 0 0 6.8-11.4c.3-2 .1-4-.6-6l-.8.6-1.6 1a37 37 0 0 1-22.4 2.7c-5-.7-9.7-2-13.2-6.2Z" />
-    <style>
-        path { fill: #000; }
-        @media (prefers-color-scheme: dark) {
-            path { fill: #FFF; }
-        }
-    </style>
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="420" viewBox="0 0 520 420">
+  <defs>
+    <path id="tortilla" d="M0 7 13 1l22 2 17-3 10 6-5 11-21-1-14 4L1 17Z"/>
+    <path id="aguacate" d="M0 26C13 3 46-6 72 4c13 5 20 14 23 26C67 13 33 14 6 38c-5 4-10-4-6-12Z"/>
+    <path id="queso" d="m0 5 10-5 11 5-2 14-11 4-8-7Z"/>
+    <clipPath id="caldo"><ellipse cx="260" cy="187" rx="190" ry="103"/></clipPath>
+  </defs>
+  <g transform="rotate(-9 260 212)">
+    <ellipse cx="258" cy="334" rx="181" ry="22" fill="#5d100e" opacity=".55"/>
+    <path d="M48 185c5 72 52 145 141 166 44 11 98 11 142 0 89-21 136-94 141-166Z" fill="#d39562" stroke="#63281d" stroke-width="6"/>
+    <path d="M57 212c26 76 92 124 199 128 104 4 174-48 206-125l-22 7c-41 61-101 92-181 91-82-1-147-36-178-99Z" fill="#efbd88"/>
+    <path d="M142 325c31 15 75 24 118 24s86-9 117-24" fill="none" stroke="#a96444" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="260" cy="186" rx="213" ry="119" fill="#f7e4b9" stroke="#63281d" stroke-width="6"/>
+    <ellipse cx="260" cy="187" rx="192" ry="104" fill="#a93826"/>
+    <g clip-path="url(#caldo)">
+      <ellipse cx="263" cy="206" rx="187" ry="98" fill="#ca5030"/>
+      <path d="M87 195c65 59 132 88 216 83 62-4 99-24 132-52-24 39-84 70-174 70-88 0-155-31-174-101Z" fill="#b43b2a"/>
+      <g fill="none" stroke="#ea7950" stroke-linecap="round" stroke-width="3">
+        <path d="M105 194c16 17 34 25 50 28m192-85c22 5 40 15 53 28m-23 60c14-4 24-10 31-17m-231 48c17 6 43 12 65 10m72-132 11 1"/>
+      </g>
+      <g fill="#f7a554">
+        <circle cx="118" cy="165" r="4"/><circle cx="140" cy="199" r="2.5"/><circle cx="207" cy="240" r="4"/>
+        <circle cx="409" cy="179" r="4"/><circle cx="389" cy="205" r="3"/><circle cx="323" cy="255" r="4"/>
+        <circle cx="352" cy="146" r="2.5"/><circle cx="163" cy="150" r="3"/><circle cx="277" cy="242" r="3"/>
+      </g>
+      <g stroke="#9e4b24" stroke-width="2.5" stroke-linejoin="round">
+        <use href="#tortilla" transform="translate(146 175) rotate(15)" fill="#e3a04c"/>
+        <use href="#tortilla" transform="translate(202 201) rotate(-52)" fill="#f8bc5b"/>
+        <use href="#tortilla" transform="translate(239 175) rotate(21)" fill="#d4893e"/>
+        <use href="#tortilla" transform="translate(260 219) rotate(-18)" fill="#efad51"/>
+        <use href="#tortilla" transform="translate(307 177) rotate(48)" fill="#fec963"/>
+        <use href="#tortilla" transform="translate(167 221) rotate(-20)" fill="#f5b95b"/>
+        <use href="#tortilla" transform="translate(338 200) rotate(-23) scale(.8)" fill="#dc9047"/>
+        <use href="#tortilla" transform="translate(249 154) rotate(-29) scale(.85)" fill="#f8b652"/>
+        <use href="#tortilla" transform="translate(224 230) rotate(4) scale(.65)" fill="#e8a04a"/>
+      </g>
+      <g stroke="#51723b" stroke-width="2.5" stroke-linejoin="round">
+        <use href="#aguacate" transform="translate(180 127) rotate(-12)" fill="#88a94a"/>
+        <use href="#aguacate" transform="translate(191 126) rotate(3)" fill="#a8bc61"/>
+        <use href="#aguacate" transform="translate(204 132) rotate(17)" fill="#c1cb72"/>
+      </g>
+      <path d="M260 168c-18 3-26 14-20 20 6 7 30-2 37 4 7 6-5 16-16 20" fill="none" stroke="#fff0cf" stroke-width="7" stroke-linecap="round"/>
+      <g fill="#fff0cf" stroke="#cc9a71" stroke-width="1.5" stroke-linejoin="round">
+        <use href="#queso" transform="translate(141 201) rotate(-13) scale(.63)"/>
+        <use href="#queso" transform="translate(180 188) rotate(11) scale(.67)"/>
+        <use href="#queso" transform="translate(220 211) rotate(22) scale(.57)"/>
+        <use href="#queso" transform="translate(302 147) rotate(-29) scale(.63)"/>
+        <use href="#queso" transform="translate(325 161) rotate(18) scale(.69)"/>
+        <use href="#queso" transform="translate(349 221) rotate(-6) scale(.61)"/>
+        <use href="#queso" transform="translate(285 239) rotate(14) scale(.52)"/>
+      </g>
+      <g fill="#648640">
+        <path d="m132 182 8-3 5 6-8 4Zm58 52 10-3 2 6-7 3Zm174-63 7-8 7 7-7 6Zm-23 61 7 3-1 7-8-2Z"/>
+      </g>
+    </g>
+    <path d="M89 243c37 33 100 53 171 53 68 0 132-20 169-52" fill="none" stroke="#fff2cc" stroke-width="5" stroke-linecap="round"/>
+  </g>
 </svg>

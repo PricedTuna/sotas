@@ -14,6 +14,9 @@
 		if (!arrow || !overlay || reducedMotion.matches) return;
 
 		let destinationMap: HTMLElement | null = null;
+		const sourceMap = document.querySelector<HTMLElement>('#reviews-map');
+		const sourceMapTransition = sourceMap?.style.viewTransitionName ?? '';
+		if (sourceMap) sourceMap.style.viewTransitionName = 'none';
 		const icon = arrow.getBoundingClientRect();
 		const x = icon.left + icon.width / 2;
 		const y = icon.top + icon.height / 2;
@@ -35,6 +38,7 @@
 			overlay.hidden = true;
 			animation.cancel();
 			destinationMap?.style.removeProperty('view-transition-name');
+			if (sourceMap) sourceMap.style.viewTransitionName = sourceMapTransition;
 			revealReviews = undefined;
 			navigation.signal.removeEventListener('abort', reset);
 		};

@@ -10,12 +10,22 @@ export const placeTypeLabels: Record<PlaceType, string> = {
 	[PlaceType.Cafeteria]: 'Cafetería',
 };
 
+type StarRating = 0 | 1 | 2 | 3 | 4 | 5;
+
 interface Review {
 	id: string;
 	place: string;
 	placeType: PlaceType;
 	order: string;
-	rating: number;
+	/** Calificación general, independiente de las calificaciones por categoría. */
+	rating: StarRating;
+	/** Opcional para reseñas anteriores; cada valor es de 0 a 5 estrellas. */
+	ratings?: {
+		originalTaste: StarRating;
+		correctedTaste: StarRating;
+		presentation: StarRating;
+		service: StarRating;
+	};
 	description: string;
 	location?: {
 		address: string;

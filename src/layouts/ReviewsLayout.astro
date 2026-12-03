@@ -26,7 +26,10 @@ const { title } = Astro.props;
 	<body>
 		<main>
 			<header>
-				<a href="/">Volver a Sotas</a>
+				<a class="home-link" href="/" data-reviews-transition>
+					<span class="home-arrow reviews-arrow" aria-hidden="true"><span></span></span>
+					Volver a Sotas
+				</a>
 				{title ? <p class="page-label">Reseñas</p> : <h1 class="page-label">Reseñas</h1>}
 			</header>
 			<div class="reviews-layout">
@@ -109,6 +112,43 @@ const { title } = Astro.props;
 	a {
 		color: inherit;
 		font-weight: 800;
+	}
+
+	.home-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+	}
+
+	.home-arrow {
+		display: grid;
+		place-items: center;
+		width: 2rem;
+		height: 2rem;
+		border-radius: 50%;
+		transition: background-color 200ms ease, color 200ms ease;
+	}
+
+	.home-arrow span {
+		width: 1.125rem;
+		height: 1.125rem;
+		background: currentColor;
+		mask: url('/icons/arrow-left.svg') center / contain no-repeat;
+	}
+
+	.home-link:is(:hover, :focus-visible) .home-arrow {
+		background-color: #F7EEDC;
+		color: #82110e;
+	}
+
+	.home-link:focus-visible {
+		outline: 2px solid #f4a400;
+		outline-offset: 3px;
+		border-radius: 0.25rem;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.home-arrow { transition: none; }
 	}
 
 	.page-label {
