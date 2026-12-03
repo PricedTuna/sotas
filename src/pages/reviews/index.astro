@@ -5,7 +5,7 @@ import { placeTypeLabels, reviews } from '../../data/reviews';
 ---
 
 <ReviewsLayout>
-	<section class="reviews-panel" data-review-panel aria-label="Reseñas de ejemplo">
+	<section class="reviews-panel" data-review-panel aria-label="Reseñas">
 		<ul tabindex="0">
 			{reviews.map(({ id, place, placeType, order, rating }) => (
 				<li id={id}>
@@ -24,15 +24,11 @@ import { placeTypeLabels, reviews } from '../../data/reviews';
 </ReviewsLayout>
 
 <style>
-	.reviews-panel {
-		max-height: clamp(18rem, 65dvh, 42rem);
-	}
-
 	ul {
 		display: grid;
+		align-content: start;
 		gap: 1rem;
 		box-sizing: border-box;
-		max-height: calc(clamp(18rem, 65dvh, 42rem) - 2 * clamp(0.75rem, 2vw, 1.25rem));
 		margin: 0;
 		padding: 0 0.5rem 0 0;
 		list-style: none;

@@ -18,17 +18,18 @@ interface Review {
 	placeType: PlaceType;
 	order: string;
 	/** Calificación general, independiente de las calificaciones por categoría. */
-	rating: StarRating;
+	rating: number;
 	/** Opcional para reseñas anteriores; cada valor es de 0 a 5 estrellas. */
 	ratings?: {
-		originalTaste: StarRating;
-		correctedTaste: StarRating;
-		presentation: StarRating;
-		service: StarRating;
+		originalTaste: number;
+		correctedTaste: number;
+		presentation: number;
+		service: number;
 	};
 	description: string;
 	location?: {
-		address: string;
+	address: string;
+	mapUrl?: string;
 		lat: number;
 		lon: number;
 	};
@@ -36,83 +37,23 @@ interface Review {
 
 export const reviews: Review[] = [
 	{
-		id: 'loncheria-el-comal',
-		place: 'Lonchería El Comal',
-		placeType: PlaceType.Restaurant,
-		order: 'Torta de milanesa',
-		rating: 5,
-		description: 'La milanesa llegó crujiente y el pan tenía ese tostado ligero de la plancha. Me gustó que el aguacate y los chiles en vinagre equilibraran la torta sin quitarle protagonismo a la milanesa.',
-	},
-	{
-		id: 'cocina-la-esquina',
-		place: 'Cocina La Esquina',
-		placeType: PlaceType.Restaurant,
-		order: 'Sopa azteca',
-		rating: 4,
-		description: 'El caldo de jitomate tenía buen sabor y un toque ahumado. Las tiras de tortilla llegaron crujientes y el queso fresco contrastó bien con el chile.',
-	},
-	{
-		id: 'tacos-el-anden',
-		place: 'Tacos El Andén',
-		placeType: PlaceType.Cenaduria,
-		order: 'Tacos al pastor',
-		rating: 5,
-		description: 'La carne tenía bordes dorados y la piña aportaba justo el dulzor que necesitaba. Pediría otra orden con la salsa verde.',
-	},
-	{
-		id: 'la-mesa-del-barrio',
-		place: 'La Mesa del Barrio',
-		placeType: PlaceType.Restaurant,
-		order: 'Enchiladas verdes',
-		rating: 4,
-		description: 'La salsa de tomatillo estaba ácida y tenía un picor agradable. Las tortillas aguantaron bien la salsa y el pollo quedó jugoso.',
-	},
-	{
-		id: 'antojitos-la-plaza',
-		place: 'Antojitos La Plaza',
-		placeType: PlaceType.Cenaduria,
-		order: 'Gorditas de chicharrón',
-		rating: 4,
-		description: 'La masa estaba dorada por fuera y suave al centro. El chicharrón tenía buen sazón; me habría gustado un poco más de salsa.',
-	},
-	{
-		id: 'fonda-las-palmas',
-		place: 'Fonda Las Palmas',
-		placeType: PlaceType.Restaurant,
-		order: 'Chilaquiles rojos con huevo',
-		rating: 3,
-		description: 'La salsa roja tenía un sabor casero y el huevo llegó con la yema tierna. Los totopos se habían ablandado más de lo que me gusta.',
-	},
-	{
-		id: 'birrieria-el-patio',
-		place: 'Birriería El Patio',
-		placeType: PlaceType.Restaurant,
-		order: 'Quesabirrias con consomé',
-		rating: 5,
-		description: 'Las tortillas quedaron crujientes en la orilla y el queso se fundió bien con la carne. El consomé tenía suficiente cuerpo para mojar cada taco.',
-	},
-	{
-		id: 'marisqueria-la-marea',
-		place: 'Marisquería La Marea',
-		placeType: PlaceType.Restaurant,
-		order: 'Tostada de aguachile',
-		rating: 4,
-		description: 'El camarón sabía fresco y el pepino bajaba un poco el picor del chile. La tostada aguantó el jugo de limón hasta el último bocado.',
-	},
-	{
-		id: 'cafe-la-ventana',
-		place: 'Café La Ventana',
+		id: 'brulee',
+		place: 'Brulée',
 		placeType: PlaceType.Cafeteria,
-		order: 'Concha de vainilla y café de olla',
-		rating: 4,
-		description: 'La concha tenía una cubierta quebradiza y una miga suave. El café tenía notas claras de canela, aunque para mi gusto estaba un poco dulce.',
-	},
-	{
-		id: 'tamales-dona-luz',
-		place: 'Tamales Doña Luz',
-		placeType: PlaceType.Cenaduria,
-		order: 'Tamal de rajas con queso',
-		rating: 5,
-		description: 'La masa se deshacía fácilmente y las rajas conservaban su sabor a chile asado. El queso le daba un toque cremoso sin opacar el relleno.',
+		order: 'Simbionte negro',
+		rating: 4.5,
+		ratings: {
+			originalTaste: 5,
+			correctedTaste: 5,
+			presentation: 4.5,
+			service: 4,
+		},
+		description: 'Bebida sin cafeína, con base de coco y carbón activado. El lugar es bonito, con buena música y muy buen ambiente. La bebida está rica y me gusta mucho su textura. Los cafés usan grano de calidad y es muy cómodo para quedarse toda la noche.',
+		location: {
+			address: 'Brulée Café',
+			lat: 25.7965333,
+			lon: -109.0079939,
+			mapUrl: 'https://www.google.com/maps/place/Brul%C3%A9e+cafe/@25.7965381,-109.0105688,17z/data=!3m1!4b1!4m6!3m5!1s0x86ba2536c00220bf:0x79dcf0cd5f364b36!8m2!3d25.7965333!4d-109.0079939!16s%2Fg%2F11s5f_02vr?entry=ttu&g_ep=EgoyMDI2MTEzMC4wIKXMDSoASAFQAw%3D%3D',
+		},
 	},
 ];

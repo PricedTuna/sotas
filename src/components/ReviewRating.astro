@@ -9,7 +9,7 @@ const { rating } = Astro.props;
 <span class="rating" data-review-rating role="img" aria-label={`${rating} de 5 estrellas`}>
 	<span class="stars" aria-hidden="true">
 		{Array.from({ length: 5 }, (_, index) => (
-			<span class:list={['star', { 'empty-star': index >= rating }]}></span>
+			<span class:list={['star', { 'empty-star': index + 1 > rating }, { 'half-star': rating > index && rating < index + 1 }]}></span>
 		))}
 	</span>
 </span>
@@ -35,5 +35,10 @@ const { rating } = Astro.props;
 
 	.empty-star {
 		opacity: 0.3;
+	}
+
+	.half-star {
+		background: linear-gradient(to right, currentColor 50%, #9250004d 50%);
+		mask: url('/icons/star.svg') center / contain no-repeat;
 	}
 </style>

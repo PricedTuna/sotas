@@ -3,7 +3,7 @@ import 'leaflet/dist/leaflet.css';
 import { reviews } from '../data/reviews';
 
 const locations = reviews.flatMap(({ id, place, location }) =>
-	location ? [{ id, place, ...location }] : [],
+	location ? [{ id, place, lat: location.lat, lon: location.lon }] : [],
 );
 ---
 
@@ -19,21 +19,21 @@ const locations = reviews.flatMap(({ id, place, location }) =>
 </div>
 
 <script>
+	import { navigate } from 'astro:transitions/client';
 	import { featureGroup, icon, map, marker, tileLayer, type Map as LeafletMap } from 'leaflet';
+	import pinUrl from '../assets/location-pin.svg?url';
 
 	interface Location {
 		id: string;
 		place: string;
-		address: string;
 		lat: number;
 		lon: number;
 	}
 
 	const pin = icon({
-		iconUrl: '/icons/location-pin.svg',
+		iconUrl: pinUrl,
 		iconSize: [32, 40],
 		iconAnchor: [16, 40],
-		popupAnchor: [0, -36],
 	});
 
 	let currentMap: LeafletMap | undefined;
@@ -73,12 +73,21 @@ const locations = reviews.flatMap(({ id, place, location }) =>
 		focusedReview = focus;
 
 		markers.clearLayers();
-		for (const { place, address, lat, lon } of selected ? [selected] : locations) {
-			const popup = document.createElement('div');
-			const name = document.createElement('strong');
-			name.textContent = place;
-			popup.append(name, document.createElement('br'), address);
-			marker([lat, lon], { icon: pin, title: place, alt: place }).bindPopup(popup).addTo(markers);
+		for (const { id, place, lat, lon } of selected ? [selected] : locations) {
+			const label = `Ver reseña de ${place}`;
+			const openReview = () => {
+				if (id !== focusedReview) void navigate(`/reviews/${id}`);
+			};
+			const reviewMarker = marker([lat, lon], { icon: pin, title: label, alt: label })
+				.on('click', openReview);
+			reviewMarker.once('add', () => {
+				reviewMarker.getElement()?.addEventListener('keydown', (event) => {
+					if (event.key !== 'Enter' && event.key !== ' ') return;
+					event.preventDefault();
+					openReview();
+				});
+			});
+			reviewMarker.addTo(markers);
 		}
 
 		if (selected) {
@@ -94,7 +103,6 @@ const locations = reviews.flatMap(({ id, place, location }) =>
 <style>
 	#reviews-map {
 		isolation: isolate;
-		min-height: clamp(15rem, 65dvh, 42rem);
 		overflow: hidden;
 		border-radius: 1rem;
 		background-color: #F7EEDC;
@@ -124,17 +132,6 @@ const locations = reviews.flatMap(({ id, place, location }) =>
 		color: #5c0b09;
 	}
 
-	#reviews-map :global(.leaflet-popup-content-wrapper),
-	#reviews-map :global(.leaflet-popup-tip) {
-		background: #F7EEDC;
-		color: #5c0b09;
-	}
-
-	#reviews-map :global(.leaflet-popup-content-wrapper) {
-		border-radius: 0.85rem;
-		font-family: "Nunito", sans-serif;
-	}
-
 	#reviews-map :global(.leaflet-control-attribution) {
 		background: #F7EEDCe8;
 		color: #5c0b09;
@@ -142,11 +139,5 @@ const locations = reviews.flatMap(({ id, place, location }) =>
 
 	#reviews-map :global(.leaflet-control-attribution a) {
 		color: #82110e;
-	}
-
-	@media (max-width: 700px) {
-		#reviews-map {
-			min-height: 20rem;
-		}
 	}
 </style>

@@ -21,43 +21,82 @@ const ratingDetails = [
 ---
 
 <ReviewsLayout title={place}>
-	<div class="detail-panel" data-review-panel>
+	<div data-review-panel>
 		<article class="review" data-review-card={id} data-review-detail>
-			<a href={`/reviews#${id}`} data-review-back><span class="back-arrow" aria-hidden="true"></span> Todas las reseñas</a>
-			<h1 data-review-title>{place}</h1>
-			<div data-review-summary>
-				<p class="order" data-review-order>{order}</p>
-				<ReviewRating rating={rating} />
-				<span class="review-place-type" data-review-type>{placeTypeLabels[placeType]}</span>
-			</div>
-			<div data-review-part="description">
-				<h2>Calificaciones</h2>
-				<dl class="rating-details">
-					{ratingDetails.map(({ label, value }) => (
-						<div class="rating-detail">
-							<dt>{label}</dt>
-							<dd>{value !== undefined ? <ReviewRating rating={value} /> : <span class="unrated">Sin calificar</span>}</dd>
-						</div>
-					))}
-				</dl>
-				<h2>Descripción</h2>
-				<p class="description">{description}</p>
-				{location && <p class="address">{location.address}</p>}
+			<div class="review-content" role="region" tabindex="0" aria-labelledby="review-title">
+				<a href={`/reviews#${id}`} data-review-back><span class="back-arrow" aria-hidden="true"></span> Todas las reseñas</a>
+				<h1 id="review-title" data-review-title>{place}</h1>
+				<div data-review-summary>
+					<p class="order" data-review-order>{order}</p>
+					<ReviewRating rating={rating} />
+					<span class="review-place-type" data-review-type>{placeTypeLabels[placeType]}</span>
+				</div>
+				<div data-review-part="description">
+					<h2>Calificaciones</h2>
+					<dl class="rating-details">
+						{ratingDetails.map(({ label, value }) => (
+							<div class="rating-detail">
+								<dt>{label}</dt>
+								<dd>{value !== undefined ? <ReviewRating rating={value} /> : <span class="unrated">Sin calificar</span>}</dd>
+							</div>
+						))}
+					</dl>
+					<h2>Descripción</h2>
+					<p class="description">{description}</p>
+					{location && <p class="address">{location.mapUrl ? <a href={location.mapUrl} target="_blank" rel="noreferrer">{location.address} · Ver en Google Maps</a> : location.address}</p>}
+				</div>
 			</div>
 		</article>
 	</div>
 </ReviewsLayout>
 
 <style>
-	.detail-panel {
-		display: grid;
-	}
-
 	.review {
-		padding: clamp(1.25rem, 3vw, 2.25rem);
+		--review-padding: clamp(1.25rem, 3vw, 2.25rem);
+		display: grid;
+		grid-template-rows: minmax(0, 1fr);
+		padding: var(--review-padding);
+		padding-inline-end: 0.375rem;
 		border-radius: 1rem;
 		background-color: #F7EEDC;
 		color: #82110e;
+	}
+
+	.review-content {
+		padding-inline-end: var(--review-padding);
+		overflow-y: auto;
+		scrollbar-gutter: stable;
+	}
+
+	.review-content:focus-visible {
+		outline: 2px solid #f4a400;
+		outline-offset: 2px;
+	}
+
+	.review-content::-webkit-scrollbar {
+		width: 0.5rem;
+	}
+
+	.review-content::-webkit-scrollbar-track {
+		border-radius: 999px;
+		background-color: #efdbc3;
+	}
+
+	.review-content::-webkit-scrollbar-thumb {
+		border: 1px solid #efdbc3;
+		border-radius: 999px;
+		background-color: #b8795c;
+	}
+
+	.review-content::-webkit-scrollbar-thumb:hover {
+		background-color: #a45c43;
+	}
+
+	@supports not selector(::-webkit-scrollbar) {
+		.review-content {
+			scrollbar-color: #b8795c #efdbc3;
+			scrollbar-width: thin;
+		}
 	}
 
 	h1 {
