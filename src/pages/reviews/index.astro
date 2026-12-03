@@ -1,19 +1,20 @@
 ---
 import ReviewsLayout from '../../layouts/ReviewsLayout.astro';
 import ReviewRating from '../../components/ReviewRating.astro';
-import { reviews } from '../../data/reviews';
+import { placeTypeLabels, reviews } from '../../data/reviews';
 ---
 
 <ReviewsLayout>
-	<section class="reviews-panel" data-review-panel aria-label="Reseñas de ejemplo" tabindex="0">
-		<ul>
-			{reviews.map(({ id, place, order, rating }) => (
+	<section class="reviews-panel" data-review-panel aria-label="Reseñas de ejemplo">
+		<ul tabindex="0">
+			{reviews.map(({ id, place, placeType, order, rating }) => (
 				<li id={id}>
 					<a href={`/reviews/${id}`} data-review-card={id}>
 						<h2 data-review-title>{place}</h2>
 						<div data-review-summary>
 							<p>{order}</p>
 							<ReviewRating rating={rating} />
+							<span class="review-place-type">{placeTypeLabels[placeType]}</span>
 						</div>
 					</a>
 				</li>
@@ -25,17 +26,39 @@ import { reviews } from '../../data/reviews';
 <style>
 	.reviews-panel {
 		max-height: clamp(18rem, 65dvh, 42rem);
-		overflow-y: auto;
-		scrollbar-gutter: stable;
-		scrollbar-color: #cf9f83 #5c0b09;
 	}
 
 	ul {
 		display: grid;
 		gap: 1rem;
+		box-sizing: border-box;
+		max-height: calc(clamp(18rem, 65dvh, 42rem) - 2 * clamp(0.75rem, 2vw, 1.25rem));
 		margin: 0;
-		padding: 0;
+		padding: 0 0.5rem 0 0;
 		list-style: none;
+		overflow-y: auto;
+		scrollbar-gutter: stable;
+		scrollbar-color: #cf9f83 #5c0b09;
+		scrollbar-width: thin;
+	}
+
+	ul::-webkit-scrollbar {
+		width: 0.75rem;
+	}
+
+	ul::-webkit-scrollbar-track {
+		background: #5c0b09;
+		border-radius: 1rem;
+	}
+
+	ul::-webkit-scrollbar-thumb {
+		background: #cf9f83;
+		border: 0.2rem solid #5c0b09;
+		border-radius: 1rem;
+	}
+
+	ul::-webkit-scrollbar-thumb:hover {
+		background: #e2b99e;
 	}
 
 	a {
@@ -51,7 +74,7 @@ import { reviews } from '../../data/reviews';
 		background-color: #fff7e8;
 	}
 
-	.reviews-panel:focus-visible,
+	ul:focus-visible,
 	a:focus-visible {
 		outline: 2px solid #f4a400;
 		outline-offset: 4px;

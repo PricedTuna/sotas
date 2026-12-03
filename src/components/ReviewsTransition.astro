@@ -13,6 +13,7 @@
 		const overlay = document.querySelector<HTMLElement>('#reviews-transition');
 		if (!arrow || !overlay || reducedMotion.matches) return;
 
+		let destinationMap: HTMLElement | null = null;
 		const icon = arrow.getBoundingClientRect();
 		const x = icon.left + icon.width / 2;
 		const y = icon.top + icon.height / 2;
@@ -33,6 +34,7 @@
 		const reset = () => {
 			overlay.hidden = true;
 			animation.cancel();
+			destinationMap?.style.removeProperty('view-transition-name');
 			revealReviews = undefined;
 			navigation.signal.removeEventListener('abort', reset);
 		};
@@ -52,6 +54,10 @@
 				reset();
 				return;
 			}
+
+			// El mapa no debe generar una instantánea sobre la cortina durante esta navegación.
+			destinationMap = navigation.newDocument.querySelector<HTMLElement>('#reviews-map');
+			if (destinationMap) destinationMap.style.viewTransitionName = 'none';
 
 			// El radio solo importa durante la expansión; durante el intercambio cubrimos todo.
 			animation.cancel();
