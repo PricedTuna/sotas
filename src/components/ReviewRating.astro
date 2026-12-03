@@ -6,8 +6,12 @@ interface Props {
 const { rating } = Astro.props;
 ---
 
-<span class="rating" role="img" aria-label={`${rating} de 5 estrellas`}>
-	<span aria-hidden="true">{'★'.repeat(rating)}<span class="empty-stars">{'☆'.repeat(5 - rating)}</span></span>
+<span class="rating" data-review-rating role="img" aria-label={`${rating} de 5 estrellas`}>
+	<span class="stars" aria-hidden="true">
+		{Array.from({ length: 5 }, (_, index) => (
+			<span class:list={['star', { 'empty-star': index >= rating }]}></span>
+		))}
+	</span>
 </span>
 
 <style>
@@ -15,10 +19,21 @@ const { rating } = Astro.props;
 		display: block;
 		margin-top: 0.4rem;
 		color: #925000;
-		letter-spacing: 0.12em;
 	}
 
-	.empty-stars {
-		color: #825c4d;
+	.stars {
+		display: inline-flex;
+		gap: 0.2em;
+	}
+
+	.star {
+		width: 1em;
+		height: 1em;
+		background: currentColor;
+		mask: url('/icons/star.svg') center / contain no-repeat;
+	}
+
+	.empty-star {
+		opacity: 0.3;
 	}
 </style>

@@ -17,12 +17,12 @@ const { id, place, placeType, order, rating, description, location } = review;
 <ReviewsLayout title={place}>
 	<div class="detail-panel" data-review-panel>
 		<article class="review" data-review-card={id} data-review-detail>
-			<a href={`/reviews#${id}`}>← Todas las reseñas</a>
+			<a href={`/reviews#${id}`} data-review-back><span class="back-arrow" aria-hidden="true"></span> Todas las reseñas</a>
 			<h1 data-review-title>{place}</h1>
 			<div data-review-summary>
-				<p class="order">{order}</p>
+				<p class="order" data-review-order>{order}</p>
 				<ReviewRating rating={rating} />
-				<span class="review-place-type">{placeTypeLabels[placeType]}</span>
+				<span class="review-place-type" data-review-type>{placeTypeLabels[placeType]}</span>
 			</div>
 			<div data-review-part="description">
 				<h2>Descripción</h2>
@@ -74,5 +74,14 @@ const { id, place, placeType, order, rating, description, location } = review;
 	a {
 		color: inherit;
 		font-weight: 800;
+	}
+
+	.back-arrow {
+		display: inline-block;
+		width: 1em;
+		height: 1em;
+		vertical-align: -0.1em;
+		background: currentColor;
+		mask: url('/icons/arrow-left.svg') center / contain no-repeat;
 	}
 </style>

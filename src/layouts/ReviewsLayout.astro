@@ -151,6 +151,10 @@ const { title } = Astro.props;
 	[data-review-panel]:has([data-review-active]) { view-transition-name: review-panel; }
 	[data-review-active] { view-transition-name: review-card; }
 	[data-review-active] [data-review-title] { view-transition-name: review-title; }
+	[data-review-active] [data-review-order] { view-transition-name: review-order; }
+	[data-review-active] [data-review-rating] { view-transition-name: review-rating; }
+	[data-review-active] [data-review-type] { view-transition-name: review-type; }
+	[data-review-active] [data-review-back] { view-transition-name: review-back; }
 	[data-review-active] [data-review-summary] { view-transition-name: review-preview; }
 	[data-review-active][data-review-detail] [data-review-summary] { view-transition-name: review-heading; }
 	[data-review-active] [data-review-part="description"] { view-transition-name: review-description; }
@@ -168,18 +172,27 @@ const { title } = Astro.props;
 			visibility: hidden;
 		}
 
-		::view-transition-group(review-title) {
+		::view-transition-group(review-title),
+		::view-transition-group(review-order),
+		::view-transition-group(review-rating),
+		::view-transition-group(review-type) {
 			z-index: 3;
 			animation-duration: 440ms;
 			animation-timing-function: cubic-bezier(0.22, 0.75, 0.25, 1);
 		}
 
 		/* Keep one opaque title and preserve the proportions of its lettering. */
-		::view-transition-old(review-title) {
+		::view-transition-old(review-title),
+		::view-transition-old(review-order),
+		::view-transition-old(review-rating),
+		::view-transition-old(review-type) {
 			display: none;
 		}
 
-		::view-transition-new(review-title) {
+		::view-transition-new(review-title),
+		::view-transition-new(review-order),
+		::view-transition-new(review-rating),
+		::view-transition-new(review-type) {
 			width: 100%;
 			height: 100%;
 			object-fit: contain;
@@ -190,6 +203,7 @@ const { title } = Astro.props;
 
 		::view-transition-group(review-preview),
 		::view-transition-group(review-heading),
+		::view-transition-group(review-back),
 		::view-transition-group(review-description) {
 			z-index: 2;
 		}
@@ -205,11 +219,13 @@ const { title } = Astro.props;
 			animation: reveal-review-summary 300ms cubic-bezier(0.2, 0.7, 0.25, 1) 100ms both;
 		}
 
-		::view-transition-new(review-description) {
+		::view-transition-new(review-description),
+		::view-transition-new(review-back) {
 			animation: reveal-review-description 260ms ease-out 175ms both;
 		}
 
-		::view-transition-old(review-description) {
+		::view-transition-old(review-description),
+		::view-transition-old(review-back) {
 			animation: reveal-review-description 130ms ease reverse both;
 		}
 	}

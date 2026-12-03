@@ -12,9 +12,9 @@ import { placeTypeLabels, reviews } from '../../data/reviews';
 					<a href={`/reviews/${id}`} data-review-card={id}>
 						<h2 data-review-title>{place}</h2>
 						<div data-review-summary>
-							<p>{order}</p>
+							<p data-review-order>{order}</p>
 							<ReviewRating rating={rating} />
-							<span class="review-place-type">{placeTypeLabels[placeType]}</span>
+							<span class="review-place-type" data-review-type>{placeTypeLabels[placeType]}</span>
 						</div>
 					</a>
 				</li>
